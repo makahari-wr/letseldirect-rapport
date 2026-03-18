@@ -1696,7 +1696,7 @@
   "description": "Gespecialiseerde letselschade advocaten. Wij helpen slachtoffers kosteloos bij het verhalen van schadevergoeding na verkeersongevallen, bedrijfsongevallen en medische fouten.",
   "url": "https://www.letseldirect.nl",
   "telephone": "+31850606999",
-  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="254c4b434a65494051564049414c574046510b4b49">[email&#160;protected]</a>",
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f990979f96b9959c8d8a9c959d908b9c9a8dd79795">[email&#160;protected]</a>",
   "priceRange": "Gratis voor het slachtoffer",
   "paymentAccepted": "Kosten worden verhaald op wederpartij",
   "currenciesAccepted": "EUR",
@@ -1757,7 +1757,7 @@
   },
   "foundingDate": "2015",
   "telephone": "+31850606999",
-  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a7cec9c1c8e7cbc2d3d4c2cbc3ced5c2c4d389c9cb">[email&#160;protected]</a>",
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b5dcdbd3daf5d9d0c1c6d0d9d1dcc7d0d6c19bdbd9">[email&#160;protected]</a>",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Jan Campertstraat 5",
@@ -1788,7 +1788,7 @@
   "name": "Letseldirect — Letselschade Advocaat Heerlen",
   "url": "https://www.letseldirect.nl/letselschade-advocaat-heerlen/",
   "telephone": "+31850606999",
-  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7811161e1738141d0c0b1d141c110a1d1b0c561614">[email&#160;protected]</a>",
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="640d0a020b24080110170108000d160107104a0a08">[email&#160;protected]</a>",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Jan Campertstraat 5",
@@ -2282,4 +2282,19 @@
   }
 
   function toggleCheck(item) {
-    item.classList.to
+    item.classList.toggle("checked");
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = document.querySelectorAll(".checklist-item").length;
+    const done  = document.querySelectorAll(".checklist-item.checked").length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("mpFill").style.width = pct + "%";
+    document.getElementById("mpCount").textContent = done + " / " + total;
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
