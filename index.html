@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letseldirect — Groeirapport</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal-dark:   #00394E;
+    --teal-mid:    #01394F;
+    --teal-light:  #4F7B90;
+    --gold:        #BE8757;
+    --orange:      #EF7A35;
+    --sand:        #EBDDCD;
+    --sand-light:  #F5F0EB;
+    --blue-pale:   #E6ECED;
+    --bg:          #F2F5F7;
+    --surface:     #FFFFFF;
+    --surface2:    #F7F9FA;
+    --border:      #DDE4E8;
+    --border-soft: #EDF0F2;
+    --text:        #00394E;
+    --muted:       #6B8A96;
+    --muted-light: #A8BEC7;
+    --green:  #2A9D63;
+    --yellow: #D4942A;
+    --red:    #C0392B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.65; min-height: 100vh; }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar { width: 280px; min-width: 280px; background: var(--teal-dark); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+  .sidebar-header { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: #fff; }
+  .sidebar-brand span { color: var(--gold); }
+  .sidebar-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  .sidebar-stats { display: flex; gap: 12px; margin-top: 18px; }
+  .stat-pill { background: rgba(255,255,255,0.07); border-radius: 8px; padding: 8px 12px; flex: 1; text-align: center; }
+  .stat-pill .num { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--gold); line-height: 1; }
+  .stat-pill .lbl { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .nav-group { padding: 14px 16px 6px; }
+  .nav-group-label { font-size: 9px; font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.22); padding: 0 8px; margin-bottom: 5px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s; font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 2px; position: relative; }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active { background: rgba(190,135,87,0.18); color: #fff; }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
+  .nav-icon { font-size: 13px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-title { flex: 1; line-height: 1.3; }
+  .nav-title small { font-size: 10px; display: block; color: rgba(255,255,255,0.28); margin-top: 1px; }
+  .nav-badge { font-size: 10px; font-family: 'Syne', sans-serif; font-weight: 700; padding: 2px 7px; border-radius: 20px; letter-spacing: 0.04em; flex-shrink: 0; }
+  .badge-done   { background: rgba(42,157,99,0.2);   color: #5dd49a; }
+  .badge-active { background: rgba(239,122,53,0.2);  color: var(--orange); }
+  .badge-todo   { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.28); }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; padding: 40px 48px; max-width: 920px; }
+  .page-header { margin-bottom: 32px; }
+  .skill-tag { display: inline-flex; align-items: center; gap: 8px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+  .skill-tag::before { content: ''; width: 14px; height: 2px; background: var(--orange); }
+  .page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.2; color: var(--teal-dark); margin-bottom: 10px; }
+  .page-subtitle { font-size: 14.5px; color: var(--muted); max-width: 560px; line-height: 1.7; }
+
+  /* SCORES */
+  .score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 32px; }
+  .score-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .score-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: 'Syne', sans-serif; font-weight: 600; margin-bottom: 8px; }
+  .score-value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; line-height: 1; margin-bottom: 5px; }
+  .score-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .sv-orange { color: var(--orange); }
+  .sv-gold   { color: var(--gold); }
+  .sv-green  { color: var(--green); }
+  .sv-red    { color: var(--red); }
+
+  /* PROGRESS */
+  .month-progress { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; margin-bottom: 28px; }
+  .mp-label { font-size: 13px; color: var(--muted); flex-shrink: 0; }
+  .mp-bar { flex: 1; height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .mp-fill { height: 100%; background: var(--gold); border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+  .mp-count { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: var(--teal-dark); flex-shrink: 0; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 32px; }
+  .section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; color: var(--teal-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--border-soft); }
+  .section-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--surface2); padding: 4px; border-radius: 10px; border: 1px solid var(--border); width: fit-content; }
+  .tab { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; color: var(--muted); }
+  .tab.active { background: var(--surface); color: var(--teal-dark); box-shadow: 0 1px 3px rgba(0,57,78,0.08); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* FINDINGS */
+  .findings { display: flex; flex-direction: column; gap: 8px; }
+  .finding { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .finding-header { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; cursor: pointer; transition: background 0.12s; }
+  .finding-header:hover { background: var(--surface2); }
+  .priority-badge { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 10px; padding: 3px 8px; border-radius: 5px; letter-spacing: 0.06em; text-transform: uppercase; flex-shrink: 0; margin-top: 2px; }
+  .p-high   { background: rgba(192,57,43,0.1);   color: var(--red); }
+  .p-medium { background: rgba(212,148,42,0.12);  color: var(--yellow); }
+  .p-low    { background: rgba(79,123,144,0.12);  color: var(--teal-light); }
+  .finding-title { flex: 1; font-size: 13.5px; font-weight: 500; color: var(--teal-dark); line-height: 1.4; }
+  .finding-chevron { color: var(--muted-light); font-size: 11px; transition: transform 0.2s; margin-top: 3px; flex-shrink: 0; }
+  .finding.open .finding-chevron { transform: rotate(180deg); }
+  .finding-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--border-soft); }
+  .finding.open .finding-body { display: block; }
+  .finding-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .meta-block { background: var(--surface2); border-radius: 8px; padding: 11px 13px; }
+  .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 600; margin-bottom: 5px; }
+  .meta-value { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .fix-block { grid-column: 1 / -1; background: rgba(42,157,99,0.05); border: 1px solid rgba(42,157,99,0.18); border-radius: 8px; padding: 11px 13px; }
+  .fix-block .meta-label { color: var(--green); }
+
+  /* TABLE */
+  .tracking-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .tracking-table th { text-align: left; font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+  .tracking-table td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--border-soft); vertical-align: top; line-height: 1.5; }
+  .tracking-table tr:last-child td { border-bottom: none; }
+  .tracking-table tr:hover td { background: var(--surface2); }
+
+  code { font-family: 'Courier New', monospace; font-size: 11.5px; background: rgba(239,122,53,0.08); color: #c45e1a; padding: 1px 6px; border-radius: 4px; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 7px; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: background 0.12s; }
+  .checklist-item:hover { background: var(--surface2); }
+  .check-box { width: 17px; height: 17px; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 2px; }
+  .checklist-item.checked .check-box { background: var(--gold); border-color: var(--gold); }
+  .checklist-item.checked .check-box::after { content: '✓'; font-size: 10px; color: #fff; font-weight: 700; }
+  .check-text { flex: 1; font-size: 13.5px; color: var(--text); line-height: 1.4; }
+  .checklist-item.checked .check-text { text-decoration: line-through; color: var(--muted); }
+  .check-cat { font-size: 11px; color: var(--muted-light); margin-top: 2px; }
+
+  /* QUICK WINS */
+  .qw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .qw-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; }
+  .qw-title { font-size: 13.5px; font-weight: 600; color: var(--teal-dark); margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+  .qw-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .effort-tag { font-size: 10px; font-family: 'Syne', sans-serif; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: auto; flex-shrink: 0; }
+  .effort-low    { background: rgba(42,157,99,0.1);  color: var(--green); }
+  .effort-medium { background: rgba(212,148,42,0.1); color: var(--yellow); }
+
+  .info-box { background: rgba(79,123,144,0.07); border: 1px solid rgba(79,123,144,0.2); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .info-box strong { color: var(--teal-dark); }
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* COMING SOON */
+  .coming-soon { text-align: center; padding: 72px 40px; color: var(--muted); background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+  .coming-soon .cs-icon { font-size: 42px; margin-bottom: 14px; }
+  .coming-soon h3 { font-family: 'Syne', sans-serif; font-size: 20px; color: var(--teal-dark); margin-bottom: 8px; }
+  .coming-soon p { font-size: 14px; max-width: 320px; margin: 0 auto; line-height: 1.6; }
+  .cs-skill-tag { display: inline-block; margin-top: 16px; background: rgba(190,135,87,0.1); color: var(--gold); font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; letter-spacing: 0.06em; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 20px; }
+    .score-grid { grid-template-columns: repeat(2, 1fr); }
+    .qw-grid { grid-template-columns: 1fr; }
+    .finding-meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">Letsel<span>Direct</span></div>
+    <div class="sidebar-sub">Doorlopend Groeirapport</div>
+    <div class="sidebar-stats">
+      <div class="stat-pill"><div class="num">6</div><div class="lbl">Gedaan</div></div>
+      <div class="stat-pill"><div class="num">27</div><div class="lbl">Open</div></div>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Actief</div>
+    <div class="nav-item active" onclick="showPage('overview',this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-title">Overzicht<small>Gedaan &amp; open</small></span>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">SEO</div>
+    <div class="nav-item" onclick="showPage('seo-audit',this)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></span>
+      <span class="nav-icon">🔍</span>
+      <span class="nav-title">SEO Audit<small>Technisch · On-page · Content</small></span>
+    </div>
+    <div class="nav-item" onclick="showPage('analytics-tracking',this)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></span>
+      <span class="nav-icon">📊</span>
+      <span class="nav-title">Analytics &amp; Tracking</span>
+    </div>
+    <div class="nav-item" onclick="showPage('site-architecture',this)"><span class="nav-icon">🏗️</span><span class="nav-title">Site Architectuur</span></div>
+    <div class="nav-item" onclick="showPage('schema-markup',this)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></span>
+      <span class="nav-icon">🏷️</span>
+      <span class="nav-title">Schema Markup</span>
+    </div>
+    <div class="nav-item" onclick="showPage('ai-seo',this)"><span class="nav-icon">🤖</span><span class="nav-title">AI SEO</span></div>
+    <div class="nav-item" onclick="showPage('programmatic-seo',this)"><span class="nav-icon">⚡</span><span class="nav-title">Programmatische SEO</span></div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">CRO &amp; Conversie</div>
+    <div class="nav-item" onclick="showPage('page-cro',this)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></span>
+      <span class="nav-icon">📄</span>
+      <span class="nav-title">Page CRO — Homepage<small>Conversie-analyse</small></span>
+    </div>
+    <div class="nav-item" onclick="showPage('page-cro-overons',this)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></span>
+      <span class="nav-icon">📄</span>
+      <span class="nav-title">Page CRO — Over ons<small>Conversie-analyse</small></span>
+    </div>
+    <div class="nav-item" onclick="showPage('page-cro-rekentool',this)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></span>
+      <span class="nav-icon">🧮</span>
+      <span class="nav-title">CRO — Rekentool<small>4-stappen flow analyse</small></span>
+    </div>
+    <div class="nav-item" onclick="showPage('signup-flow-cro',this)"><span class="nav-icon">📝</span><span class="nav-title">Signup Flow CRO</span></div>
+    <div class="nav-item" onclick="showPage('form-cro',this)"><span class="nav-icon">✏️</span><span class="nav-title">Form CRO</span></div>
+    <div class="nav-item" onclick="showPage('popup-cro',this)"><span class="nav-icon">💬</span><span class="nav-title">Popup CRO</span></div>
+    <div class="nav-item" onclick="showPage('paywall-upgrade-cro',this)"><span class="nav-icon">⬆️</span><span class="nav-title">Paywall / Upgrade CRO</span></div>
+    <div class="nav-item" onclick="showPage('onboarding-cro',this)"><span class="nav-icon">🎯</span><span class="nav-title">Onboarding CRO</span></div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Content &amp; Copy</div>
+    <div class="nav-item" onclick="showPage('content-strategy',this)"><span class="nav-icon">📅</span><span class="nav-title">Content Strategie</span></div>
+    <div class="nav-item" onclick="showPage('copywriting',this)"><span class="nav-icon">✍️</span><span class="nav-title">Copywriting</span></div>
+    <div class="nav-item" onclick="showPage('copy-editing',this)"><span class="nav-icon">🖊️</span><span class="nav-title">Copy Editing</span></div>
+    <div class="nav-item" onclick="showPage('social-content',this)"><span class="nav-icon">📱</span><span class="nav-title">Social Content</span></div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Betaald &amp; Ads</div>
+    <div class="nav-item" onclick="showPage('paid-ads',this)"><span class="nav-icon">💰</span><span class="nav-title">Paid Ads</span></div>
+    <div class="nav-item" onclick="showPage('ad-creative',this)"><span class="nav-icon">🎨</span><span class="nav-title">Ad Creative</span></div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Email &amp; Leads</div>
+    <div class="nav-item" onclick="showPage('email-sequence',this)"><span class="nav-icon">📧</span><span class="nav-title">Email Sequence</span></div>
+    <div class="nav-item" onclick="showPage('cold-email',this)"><span class="nav-icon">📨</span><span class="nav-title">Cold Email</span></div>
+    <div class="nav-item" onclick="showPage('lead-magnets',this)"><span class="nav-icon">🧲</span><span class="nav-title">Lead Magnets</span></div>
+    <div class="nav-item" onclick="showPage('churn-prevention',this)"><span class="nav-icon">🔄</span><span class="nav-title">Churn Prevention</span></div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Strategie</div>
+    <div class="nav-item" onclick="showPage('marketing-ideas',this)"><span class="nav-icon">💡</span><span class="nav-title">Marketing Ideeën</span></div>
+    <div class="nav-item" onclick="showPage('pricing-strategy',this)"><span class="nav-icon">🏷️</span><span class="nav-title">Pricing Strategie</span></div>
+    <div class="nav-item" onclick="showPage('launch-strategy',this)"><span class="nav-icon">🚀</span><span class="nav-title">Launch Strategie</span></div>
+    <div class="nav-item" onclick="showPage('competitor-alternatives',this)"><span class="nav-icon">🥊</span><span class="nav-title">Concurrentie-analyse</span></div>
+    <div class="nav-item" onclick="showPage('free-tool-strategy',this)"><span class="nav-icon">🛠️</span><span class="nav-title">Gratis Tool Strategie</span></div>
+    <div class="nav-item" onclick="showPage('referral-program',this)"><span class="nav-icon">🤝</span><span class="nav-title">Referral Programma</span></div>
+    <div class="nav-item" onclick="showPage('marketing-psychology',this)"><span class="nav-icon">🧠</span><span class="nav-title">Marketing Psychologie</span></div>
+  </div>
+
+  <div class="nav-group" style="margin-bottom:24px">
+    <div class="nav-group-label">Ops &amp; Testen</div>
+    <div class="nav-item" onclick="showPage('ab-test-setup',this)"><span class="nav-icon">🧪</span><span class="nav-title">A/B Test Setup</span></div>
+    <div class="nav-item" onclick="showPage('sales-enablement',this)"><span class="nav-icon">📞</span><span class="nav-title">Sales Enablement</span></div>
+    <div class="nav-item" onclick="showPage('revops',this)"><span class="nav-icon">⚙️</span><span class="nav-title">RevOps</span></div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- OVERZICHT DASHBOARD -->
+  <div id="page-overview">
+    <div class="page-header">
+      <div class="skill-tag">Letseldirect.nl — Doorlopend Groeirapport</div>
+      <h1 class="page-title">Overzicht</h1>
+      <p class="page-subtitle">Alle skills die we gaan uitvoeren voor Letseldirect. Klik op een skill in de zijbalk om de volledige analyse te bekijken.</p>
+    </div>
+
+    <!-- VOORTGANG STATS -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px;">
+      <div class="score-card" style="border-left:3px solid var(--green)">
+        <div class="score-label">Afgerond</div>
+        <div class="score-value sv-green">6</div>
+        <div class="score-note">Skills volledig uitgewerkt</div>
+      </div>
+      <div class="score-card" style="border-left:3px solid var(--border)">
+        <div class="score-label">Open</div>
+        <div class="score-value" style="color:var(--muted)">27</div>
+        <div class="score-note">Skills nog te doen</div>
+      </div>
+      <div class="score-card" style="border-left:3px solid var(--gold)">
+        <div class="score-label">Totaal</div>
+        <div class="score-value sv-gold">33</div>
+        <div class="score-note">Skills in dit project</div>
+      </div>
+    </div>
+
+    <!-- GEDAAN -->
+    <div class="section">
+      <div class="section-title">
+        <span class="section-icon" style="background:rgba(42,157,99,0.1)">✅</span>
+        Afgerond
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;" onclick="showPage('seo-audit')">
+          <span style="width:32px;height:32px;border-radius:8px;background:rgba(42,157,99,0.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🔍</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--teal-dark)">SEO Audit</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Technische SEO · On-page · Content · E-E-A-T · 14 actiepunten</div>
+          </div>
+          <span style="font-size:11px;font-family:'Syne',sans-serif;font-weight:700;background:rgba(42,157,99,0.1);color:var(--green);padding:3px 10px;border-radius:20px">Klaar</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;" onclick="showPage('analytics-tracking')">
+          <span style="width:32px;height:32px;border-radius:8px;background:rgba(42,157,99,0.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📊</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--teal-dark)">Analytics &amp; Tracking</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">GA4 setup · GTM events · Conversie-tracking · AVG/Consent Mode</div>
+          </div>
+          <span style="font-size:11px;font-family:'Syne',sans-serif;font-weight:700;background:rgba(42,157,99,0.1);color:var(--green);padding:3px 10px;border-radius:20px">Klaar</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;" onclick="showPage('page-cro')">
+          <span style="width:32px;height:32px;border-radius:8px;background:rgba(42,157,99,0.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📄</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--teal-dark)">Page CRO — Homepage</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Hero analyse · Formulier · Social proof · Paginavolgorde · 12 actiepunten</div>
+          </div>
+          <span style="font-size:11px;font-family:'Syne',sans-serif;font-weight:700;background:rgba(42,157,99,0.1);color:var(--green);padding:3px 10px;border-radius:20px">Klaar</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;" onclick="showPage('page-cro-overons')">
+          <span style="width:32px;height:32px;border-radius:8px;background:rgba(42,157,99,0.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📄</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--teal-dark)">Page CRO — Over ons</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Hero · Team · Content structuur · CTA · 10 actiepunten</div>
+          </div>
+          <span style="font-size:11px;font-family:'Syne',sans-serif;font-weight:700;background:rgba(42,157,99,0.1);color:var(--green);padding:3px 10px;border-radius:20px">Klaar</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;" onclick="showPage('page-cro-rekentool')">
+          <span style="width:32px;height:32px;border-radius:8px;background:rgba(42,157,99,0.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🧮</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--teal-dark)">CRO — Rekentool (4-stappen flow)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Alle 4 stappen + uitslag pagina · signup-flow-cro + form-cro · 12 actiepunten</div>
+          </div>
+          <span style="font-size:11px;font-family:'Syne',sans-serif;font-weight:700;background:rgba(42,157,99,0.1);color:var(--green);padding:3px 10px;border-radius:20px">Klaar</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- OPEN -->
+    <div class="section">
+      <div class="section-title">
+        <span class="section-icon" style="background:rgba(190,135,87,0.1)">📋</span>
+        Open — nog uit te voeren
+      </div>
+
+      <!-- CRO -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">CRO &amp; Conversie</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+        <div onclick="showPage('signup-flow-cro')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background 0.12s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
+          <div style="font-size:13px;font-weight:600;color:var(--teal-dark)">📝 Signup Flow CRO</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Aanmeldflow optimaliseren</div>
+        </div>
+        <div onclick="showPage('form-cro')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background 0.12s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
+          <div style="font-size:13px;font-weight:600;color:var(--teal-dark)">✏️ Form CRO</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Formulieren optimaliseren</div>
+        </div>
+        <div onclick="showPage('popup-cro')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background 0.12s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
+          <div style="font-size:13px;font-weight:600;color:var(--teal-dark)">💬 Popup CRO</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Exit-intent &amp; popups</div>
+        </div>
+        <div onclick="showPage('paywall-upgrade-cro')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background 0.12s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
+          <div style="font-size:13px;font-weight:600;color:var(--teal-dark)">⬆️ Paywall / Upgrade CRO</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Aanvragers converteren</div>
+        </div>
+        <div onclick="showPage('onboarding-cro')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background 0.12s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
+          <div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🎯 Onboarding CRO</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Eerste cliënt-ervaring</div>
+        </div>
+      </div>
+
+      <!-- SEO -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">SEO</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+        <div onclick="showPage('site-architecture')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🏗️ Site Architectuur</div><div style="font-size:11px;color:var(--muted);margin-top:3px">URL-structuur &amp; navigatie</div></div>
+        <div onclick="showPage('schema-markup')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🏷️ Schema Markup</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Structured data / rich results</div></div>
+        <div onclick="showPage('ai-seo')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🤖 AI SEO</div><div style="font-size:11px;color:var(--muted);margin-top:3px">ChatGPT, Perplexity, Overviews</div></div>
+        <div onclick="showPage('programmatic-seo')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">⚡ Programmatische SEO</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Pagina's op schaal genereren</div></div>
+      </div>
+
+      <!-- CONTENT -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">Content &amp; Copy</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+        <div onclick="showPage('content-strategy')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">📅 Content Strategie</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Contentkalender &amp; topical authority</div></div>
+        <div onclick="showPage('copywriting')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">✍️ Copywriting</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Landingspagina's herschrijven</div></div>
+        <div onclick="showPage('copy-editing')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🖊️ Copy Editing</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Bestaande copy polijsten</div></div>
+        <div onclick="showPage('social-content')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">📱 Social Content</div><div style="font-size:11px;color:var(--muted);margin-top:3px">LinkedIn, Facebook, Instagram</div></div>
+      </div>
+
+      <!-- ADS -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">Betaald &amp; Ads</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+        <div onclick="showPage('paid-ads')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">💰 Paid Ads</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Google Ads &amp; Meta strategie</div></div>
+        <div onclick="showPage('ad-creative')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🎨 Ad Creative</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Advertentieteksten op schaal</div></div>
+      </div>
+
+      <!-- EMAIL -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">Email &amp; Leads</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+        <div onclick="showPage('email-sequence')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">📧 Email Sequence</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Nurture voor warme leads</div></div>
+        <div onclick="showPage('cold-email')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">📨 Cold Email</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Outreach naar doorverwijzers</div></div>
+        <div onclick="showPage('lead-magnets')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🧲 Lead Magnets</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Downloads voor e-mails</div></div>
+        <div onclick="showPage('churn-prevention')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🔄 Churn Prevention</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Cliënten betrokken houden</div></div>
+      </div>
+
+      <!-- STRATEGIE -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">Strategie</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+        <div onclick="showPage('marketing-ideas')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">💡 Marketing Ideeën</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Creatieve groei-ideeën</div></div>
+        <div onclick="showPage('pricing-strategy')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🏷️ Pricing Strategie</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Gratis model communiceren</div></div>
+        <div onclick="showPage('launch-strategy')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🚀 Launch Strategie</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Nieuwe diensten lanceren</div></div>
+        <div onclick="showPage('competitor-alternatives')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🥊 Concurrentie-analyse</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Positionering vs. concurrenten</div></div>
+        <div onclick="showPage('free-tool-strategy')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🛠️ Gratis Tool Strategie</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Schadecalculator maximaliseren</div></div>
+        <div onclick="showPage('referral-program')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🤝 Referral Programma</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Verwijzingsnetwerk zorgprofessionals</div></div>
+        <div onclick="showPage('marketing-psychology')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🧠 Marketing Psychologie</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Psychologische principes toepassen</div></div>
+      </div>
+
+      <!-- OPS -->
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:8px;padding-left:2px">Ops &amp; Testen</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div onclick="showPage('ab-test-setup')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">🧪 A/B Test Setup</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Statistisch onderbouwde tests</div></div>
+        <div onclick="showPage('sales-enablement')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">📞 Sales Enablement</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Intake &amp; opvolging optimaliseren</div></div>
+        <div onclick="showPage('revops')" style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'"><div style="font-size:13px;font-weight:600;color:var(--teal-dark)">⚙️ RevOps</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Pipeline &amp; CRM stroomlijnen</div></div>
+      </div>
+    </div>
+  </div><!-- /page-overview -->
+
+  <!-- SEO AUDIT PAGE -->
+  <div id="page-seo-audit" style="display:none">
+    <div class="page-header">
+      <div class="skill-tag">Skill — seo-audit.md</div>
+      <h1 class="page-title">SEO-audit Letseldirect.nl</h1>
+      <p class="page-subtitle">Technische, on-page en content-bevindingen op basis van een live analyse van de website. Prioriteiten gerangschikt op impact.</p>
+    </div>
+
+    <div class="month-progress">
+      <span class="mp-label">Actiepunten afgerond</span>
+      <div class="mp-bar"><div class="mp-fill" id="mpFill"></div></div>
+      <span class="mp-count" id="mpCount">0 / 14</span>
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card"><div class="score-label">Technische SEO</div><div class="score-value sv-gold">6/10</div><div class="score-note">LCP, lazy loading en schema zijn aandachtspunten</div></div>
+      <div class="score-card"><div class="score-label">On-page SEO</div><div class="score-value sv-orange">5/10</div><div class="score-note">Title, H1 en hreflang kunnen beter</div></div>
+      <div class="score-card"><div class="score-label">Content kwaliteit</div><div class="score-value sv-gold">6/10</div><div class="score-note">Dunne pagina's en te intern gericht</div></div>
+      <div class="score-card"><div class="score-label">E-E-A-T</div><div class="score-value sv-orange">4/10</div><div class="score-note">Geen auteurspagina's of credentials zichtbaar</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(192,57,43,0.08)">🔍</span>Bevindingen</div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-tech')">Technisch</div>
+        <div class="tab" onclick="switchTab(this,'tab-onpage')">On-page</div>
+        <div class="tab" onclick="switchTab(this,'tab-content')">Content</div>
+      </div>
+
+      <div id="tab-tech" class="tab-content active">
+        <div class="info-box"><strong>Let op:</strong> Schema markup valideren via <strong>search.google.com/test/rich-results</strong> — niet via gewone fetch (JSON-LD is JS-geïnjecteerd).</div>
+        <div class="findings">
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Lazy loading via SVG-placeholders vertraagt LCP</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Alle afbeeldingen laden via <code>data:image/svg+xml</code> placeholders. De hero-afbeelding wordt uitgesteld — schaadt LCP direct.</div></div><div class="meta-block"><div class="meta-label">Impact</div><div class="meta-value">LCP is een Core Web Vital en directe rankingfactor. Slechte score verlaagt rankings én conversie.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Stel <code>loading="eager"</code> in op de hero-afbeelding. Voeg <code>&lt;link rel="preload"&gt;</code> toe in <code>&lt;head&gt;</code>. Lazy loading alleen below the fold.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Schema markup niet geverifieerd — LegalService + LocalBusiness mogelijk ontbrekend</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Kans</div><div class="meta-value"><code>LegalService</code> + <code>LocalBusiness</code> + <code>FAQPage</code> schema → rich results in Google (sterren, openingstijden, FAQ-blokken). Hogere CTR zonder extra rankings.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">1. Rich Results Test uitvoeren. 2. Indien ontbrekend: <code>LegalService</code>, <code>LocalBusiness</code> per vestiging, <code>FAQPage</code> en <code>Review</code> schema toevoegen.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">/vraag/ subdirectory creëert mogelijk duplicate content</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">FAQ-vragen staan zowel op de homepage als op aparte <code>/vraag/</code>-pagina's. Rankingkracht versnippert.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Canonical tags op <code>/vraag/</code>-pagina's die verwijzen naar de homepage, of maak de <code>/vraag/</code>-pagina's zelfstandig waardevol met extra content.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">"Vacatures 0" zichtbaar in de navigatie</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Intern dataveld zichtbaar voor alle bezoekers. Oogt onprofessioneel en schaadt merkvertrouwen.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Verberg de vacaturepagina in de navigatie als het aantal 0 is, of toon alleen "Vacatures" zonder getal.</div></div></div></div></div>
+        </div>
+      </div>
+
+      <div id="tab-onpage" class="tab-content">
+        <div class="findings">
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Homepage title mist merknaam en onderscheidend vermogen</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">"Juridische hulp bij letselschade" — 34 tekens, geen merknaam, geen differentiator</div></div><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Gemiste CTR-kans in Google SERP. Concurrenten die "gratis" vermelden trekken meer clicks.</div></div><div class="fix-block"><div class="meta-label">Aanbeveling</div><div class="meta-value">"Letselschade Advocaat — Gratis Hulp | Letseldirect" of "Gratis Letselschade Advocaat | Letseldirect.nl"</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">H1 is functioneel maar mist emotionele relevantie</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">"Gratis juridische hulp bij letselschade." — correct keyword maar zwak als eerste indruk</div></div><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">De echte waardepropositie staat in de H2. Bezoekers lezen de H1 het eerst.</div></div><div class="fix-block"><div class="meta-label">Aanbeveling</div><div class="meta-value">Bijv: "Letselschade? Wij regelen uw vergoeding. Altijd gratis." — keyword + voordeel + bezwaar-antwoord in één zin.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">Locatiepagina's aanwezig maar tekstueel generiek</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">12 stadsgerichte pagina's aanwezig — goed fundament voor local SEO</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg per locatiepagina unieke content toe: lokale verwijzingen, regio-specifieke informatie, embedde Google Maps.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">Engelstalige pagina zonder hreflang tags</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value"><code>/personal-injury-attorney/</code> heeft geen <code>hreflang</code> tags. Google raakt verward over de doeltaal.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg <code>hreflang="nl"</code> en <code>hreflang="en"</code> toe aan alle relevante pagina's.</div></div></div></div></div>
+        </div>
+      </div>
+
+      <div id="tab-content" class="tab-content">
+        <div class="findings">
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Meerdere schade-type pagina's zijn dunne content</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Bewijs</div><div class="meta-value">Bijv. <code>/motorongeluk/</code> bevat nauwelijks unieke content. Hetzelfde geldt voor meerdere sub-categoriepagina's.</div></div><div class="meta-block"><div class="meta-label">Impact</div><div class="meta-value">Google rankt dunne content niet. "Motorongeluk letselschade" heeft duidelijk commercieel potentieel.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Minimaal 600–800 woorden per schade-type: wat doet Letseldirect, wie is aansprakelijk, wat kun je claimen, hoe verloopt het traject, FAQ.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">Homepage-tekst te intern gericht, niet klantgericht</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Voorbeeld</div><div class="meta-value">"Wij doen geen zaken die betrekking hebben op andere rechtsgebieden. Veel kantoren doen dat wel..." — Interne redenering, geen klantvoordeel.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Herschrijf vanuit de lezer. Gebruik klantentaal: "Wij regelen alles voor u", "U focust op herstel, wij op uw vergoeding".</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">E-E-A-T signalen zwak — geen auteurspagina's of credentials</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Google beoordeelt juridische content extra kritisch (YMYL). Auteursnamen en credentials ontbreken op contentpagina's.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg per pagina auteursnaam + titel toe. Maak auteurspagina's aan. Vermeld VJPP en RvR certificeringen prominenter.</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(79,123,144,0.1)">📊</span>Analytics &amp; Tracking Plan<span style="font-size:10px;font-family:'Syne',sans-serif;font-weight:700;background:rgba(239,122,53,0.1);color:var(--orange);padding:3px 9px;border-radius:20px;margin-left:auto;">Skill: analytics-tracking.md</span></div>
+      <div class="info-box"><strong>Doel:</strong> Elke verbetering die we doorvoeren moet meetbaar zijn. Dit tracking plan vormt het fundament voor alle beslissingen.</div>
+      <table class="tracking-table">
+        <thead><tr><th>Event</th><th>Wat het meet</th><th>Properties</th><th>Tool</th></tr></thead>
+        <tbody>
+          <tr><td><code>form_submitted</code></td><td>Contactformulier verstuurd</td><td>form_location, page_url</td><td>GA4 + GTM</td></tr>
+          <tr><td><code>phone_clicked</code></td><td>Klik op telefoonnummer</td><td>click_location</td><td>GA4 + GTM</td></tr>
+          <tr><td><code>calculator_started</code></td><td>Schadecalculator geopend</td><td>source_page</td><td>GA4 + GTM</td></tr>
+          <tr><td><code>calculator_completed</code></td><td>Calculator volledig ingevuld</td><td>schade_type, resultaat_range</td><td>GA4 + GTM</td></tr>
+          <tr><td><code>cta_clicked</code></td><td>Klik op CTA-knop</td><td>button_text, cta_location</td><td>GA4 + GTM</td></tr>
+          <tr><td><code>schade_type_viewed</code></td><td>Bezoek schade-categoriepagina</td><td>schade_type</td><td>GA4</td></tr>
+          <tr><td><code>locatie_viewed</code></td><td>Bezoek locatiepagina</td><td>locatie</td><td>GA4</td></tr>
+          <tr><td><code>scroll_depth_75</code></td><td>75% scroll bereikt</td><td>page_type, page_url</td><td>GA4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(42,157,99,0.1)">✅</span>Actielijst</div>
+      <div class="checklist" id="checklist">
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">GA4 property instellen en verifiëren</div><div class="check-cat">Analytics — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">GTM container installeren en verifiëren</div><div class="check-cat">Analytics — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Alle tracking events implementeren via GTM</div><div class="check-cat">Analytics — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Conversies instellen in GA4 (form_submitted, phone_clicked)</div><div class="check-cat">Analytics — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Consent Mode v2 instellen (AVG / GDPR)</div><div class="check-cat">Analytics — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Google Search Console koppelen en sitemap indienen</div><div class="check-cat">SEO Technisch — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Schema markup valideren via Rich Results Test</div><div class="check-cat">SEO Technisch — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">LCP meten via PageSpeed Insights (desktop + mobiel)</div><div class="check-cat">SEO Technisch — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Hero-afbeelding preloaden (LCP fix)</div><div class="check-cat">SEO Technisch — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Homepage title tag herschrijven (merknaam + "gratis")</div><div class="check-cat">On-page SEO — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">"Vacatures 0" fix in navigatie</div><div class="check-cat">On-page — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Canonical tags op /vraag/ pagina's instellen</div><div class="check-cat">SEO Technisch — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">hreflang tags toevoegen voor NL/EN pagina's</div><div class="check-cat">On-page SEO — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div><div class="check-text">Baseline document opmaken (rankings, traffic, conversieratio)</div><div class="check-cat">Analytics — Hoog</div></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(190,135,87,0.12)">⚡</span>Quick Wins — Nu uitvoeren</div>
+      <div class="qw-grid">
+        <div class="qw-card"><div class="qw-title">Vacatures fix in navigatie<span class="effort-tag effort-low">5 min</span></div><div class="qw-desc">Verberg het getal als vacatures = 0. Direct zichtbaar resultaat voor bezoekers.</div></div>
+        <div class="qw-card"><div class="qw-title">Homepage title bijwerken<span class="effort-tag effort-low">10 min</span></div><div class="qw-desc">Merknaam en "gratis" toevoegen. Directe CTR-winst mogelijk in Google SERP.</div></div>
+        <div class="qw-card"><div class="qw-title">Search Console koppelen<span class="effort-tag effort-low">15 min</span></div><div class="qw-desc">Essentieel fundament. Zonder Search Console geen zicht op rankings en indexatieproblemen.</div></div>
+        <div class="qw-card"><div class="qw-title">Rich Results Test uitvoeren<span class="effort-tag effort-low">10 min</span></div><div class="qw-desc">search.google.com/test/rich-results — direct zichtbaar welke schema markup aanwezig of ontbreekt.</div></div>
+        <div class="qw-card"><div class="qw-title">PageSpeed baseline meten<span class="effort-tag effort-low">15 min</span></div><div class="qw-desc">Homepage + 1 landingspagina via pagespeed.web.dev. Screenshot als nulmeting.</div></div>
+        <div class="qw-card"><div class="qw-title">LegalService schema toevoegen<span class="effort-tag effort-medium">1-2 uur</span></div><div class="qw-desc">LegalService + LocalBusiness per vestiging. Kans op rich results met sterren en openingstijden.</div></div>
+      </div>
+    </div>
+  </div><!-- /page-seo-audit -->
+
+  <!-- PAGE CRO: HOMEPAGE -->
+  <div id="page-page-cro" style="display:none">
+    <div class="page-header">
+      <div class="skill-tag">Skill — page-cro.md · Homepage</div>
+      <h1 class="page-title">Page CRO — Homepage</h1>
+      <p class="page-subtitle">Volledige conversie-analyse op basis van een live doorloop van letseldirect.nl. Doel: meer bezoekers omzetten naar een contactaanvraag of telefoongesprek.</p>
+    </div>
+
+    <div class="month-progress">
+      <span class="mp-label">CRO actiepunten afgerond</span>
+      <div class="mp-bar"><div class="mp-fill" id="mpFill2"></div></div>
+      <span class="mp-count" id="mpCount2">0 / 12</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;">
+      <div class="score-card"><div class="score-label">Pagina type</div><div style="font-size:15px;font-weight:600;color:var(--teal-dark);margin:6px 0">Homepage</div><div class="score-note">Koude bezoekers + herkenners</div></div>
+      <div class="score-card"><div class="score-label">Primaire conversie</div><div style="font-size:15px;font-weight:600;color:var(--teal-dark);margin:6px 0">Formulier invullen</div><div class="score-note">Secundair: bellen 085-0606999</div></div>
+      <div class="score-card"><div class="score-label">CRO score</div><div class="score-value sv-orange">5/10</div><div class="score-note">Grote kansen onbenut — met name hero en formulier</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(192,57,43,0.08)">🎯</span>Analyse per sectie</div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTabCro(this,'cro-hero')">Hero</div>
+        <div class="tab" onclick="switchTabCro(this,'cro-form')">Formulier</div>
+        <div class="tab" onclick="switchTabCro(this,'cro-proof')">Social Proof</div>
+        <div class="tab" onclick="switchTabCro(this,'cro-flow')">Paginavolgorde</div>
+      </div>
+
+      <div id="cro-hero" class="tab-content active">
+        <div class="info-box"><strong>Hero = meest kritische sectie.</strong> Bezoekers beslissen binnen 3–5 seconden of ze blijven of weggaan. Alles in de hero moet die beslissing positief beïnvloeden.</div>
+        <div class="findings">
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Geen primaire CTA-knop in de hero — de bezoeker weet niet wat te doen</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">Enige actie in de hero is een telefoonlink "Direct iemand spreken 085-0606999". Geen knop die naar het formulier leidt.</div></div><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Veel bezoekers zijn 's avonds of in het weekend online en willen niet bellen. Ze hebben geen alternatief zonder te scrollen — en dat scrollen doen ze vaak niet.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg een prominente primaire CTA-knop toe naast de telefoonlink. Bijv: <strong>"Meld uw schade gratis aan →"</strong> die anchor-linkt naar het formulier.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Het woord "mogelijk" ondermijnt de waardepropositie</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">"Dan heeft u <em>mogelijk</em> recht op schadevergoeding."</div></div><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Een bezoeker met letselschade zit al vol twijfel. "Mogelijk" versterkt die twijfel en verlaagt de urgentie om actie te ondernemen.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Verplaats de onzekerheid naar een uitnodiging: <strong>"Wij beoordelen gratis en vrijblijvend of u recht heeft op een vergoeding."</strong></div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Geen trust-signalen zichtbaar in de hero</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">De 2.000+ cliënten, Google Reviews en certificeringen staan ver below the fold. Een koude bezoeker ziet geen enkel bewijs van betrouwbaarheid zonder te scrollen.</div></div><div class="meta-block"><div class="meta-label">Impact</div><div class="meta-value">Letselschade is een hoge-drempel beslissing. Vertrouwen moet direct aanwezig zijn. Zonder trust-signalen in de hero verlaat een groot deel van de bezoekers de pagina.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg een trust-balk toe direct onder de CTA-knoppen: ⭐⭐⭐⭐⭐ <strong>4.9/5 · 200+ Google Reviews · 2.000+ succesvolle trajecten</strong></div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">H1 communiceert het aanbod, niet het voordeel voor de bezoeker</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">"Gratis juridische hulp bij letselschade." — beschrijft het aanbod vanuit Letseldirect, niet wat de bezoeker krijgt</div></div><div class="fix-block"><div class="meta-label">Alternatieven</div><div class="meta-value"><strong>A:</strong> "Letselschade? Wij regelen uw volledige vergoeding. Altijd gratis."<br><strong>B:</strong> "U heeft een ongeluk gehad. Wij zorgen dat u krijgt waar u recht op heeft."<br><strong>C:</strong> "Gratis letselschade advocaat — van aansprakelijkstelling tot uitbetaling."</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">"Snel naar" links zijn nauwelijks zichtbaar en slecht gepositioneerd</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">De "Snel naar" navigatielinks staan op de grens van de hero en de volgende sectie, overlappend met de hero-afbeelding.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Geef de "Snel naar" een eigen sectie direct ónder de hero, als een prominente icon-balk. Dit helpt bezoekers die al weten waarvoor ze komen (bijv. direct na een ongeluk).</div></div></div></div></div>
+        </div>
+      </div>
+
+      <div id="cro-form" class="tab-content">
+        <div class="info-box"><strong>Het formulier is de conversiemotor van de homepage.</strong> Elk veld dat niet noodzakelijk is kost conversies. Elk woord op de knop telt.</div>
+        <div class="findings">
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">CTA-knop "Bericht versturen" communiceert geen waarde</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">"Bericht versturen" — beschrijft de actie van de bezoeker, niet wat ze terugkrijgen</div></div><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">De bezoeker wil weten wat er NADAT ze klikken gebeurt. "Versturen" voelt finaal en onbekend.</div></div><div class="fix-block"><div class="meta-label">Alternatieven</div><div class="meta-value"><strong>A:</strong> "Ontvang gratis advies →"<br><strong>B:</strong> "Ja, beoordeel mijn zaak gratis"<br><strong>C:</strong> "Start mijn gratis traject"</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">reCAPTCHA voegt zichtbare frictie toe vlak voor de verzendknop</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">De zichtbare reCAPTCHA checkbox staat direct boven de verzendknop. Op mobiel is dit extra omslachtig en zorgt het regelmatig voor technische problemen.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Vervang door <strong>reCAPTCHA v3</strong> (onzichtbaar) of Cloudflare Turnstile. Zelfde spambescherming, nul frictie voor de bezoeker.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">Optionele velden "Achternaam" en "Woonplaats" voegen visuele frictie toe</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">6 zichtbare velden. "Achternaam" en "Woonplaats" zijn optioneel maar maken het formulier visueel groter dan nodig.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Test een 4-velden variant: Naam · Telefoon · E-mail · Wat is er gebeurd. "Achternaam" kan later worden verzameld bij de intake.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">Geen trust-signalen bij het formulier</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Direct naast of onder de verzendknop ontbreekt elk vertrouwenselement. De bezoeker beschrijft een gevoelige situatie — juist dáár is geruststelling nodig.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg direct ónder de knop toe: <em>"✓ Gratis en vrijblijvend · ✓ Reactie binnen 1 werkdag · ✓ Uw gegevens worden vertrouwelijk behandeld"</em></div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-low">Laag</span><span class="finding-title">Geen verwachting na het versturen van het formulier</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Probleem</div><div class="meta-value">Na het versturen is onduidelijk: wanneer wordt er teruggebeld? Door wie? Wat zijn de volgende stappen?</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Voeg boven de knop toe: "Wij nemen binnen 1 werkdag contact met u op." Optimaliseer de bedanktpagina met een duidelijke 3-stap uitleg.</div></div></div></div></div>
+        </div>
+      </div>
+
+      <div id="cro-proof" class="tab-content">
+        <div class="findings">
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-high">Hoog</span><span class="finding-title">Social proof staat ná het formulier — te laat in de beslissing</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">De "2000+ cliënten" sectie met Google Reviews staat pas ná de contactsectie. Bezoekers die het formulier zien hebben al scepticisme — maar het bewijs is er nog niet.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Zet de social proof sectie vóór het formulier, of voeg een mini-versie (sterren + aantal) direct in het formulierblok toe — boven of naast de verzendknop.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">Reviews zijn generiek — geen bedragen of tijdframes</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">Reviews zeggen "professioneel", "boven verwachting". Goed maar niet specifiek genoeg om de beslissing over de streep te trekken.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Gebruik reviews met concrete details: "Na 4 maanden ontving ik €18.000" of "Binnen 2 weken hadden ze aansprakelijkheid erkend". Vraag cliënten actief naar dit soort detail in de opvolgmail.</div></div></div></div></div>
+          <div class="finding"><div class="finding-header" onclick="toggleFinding(this)"><span class="priority-badge p-medium">Middel</span><span class="finding-title">"2000 clienten" mist kracht — Google-score niet prominent zichtbaar</span><span class="finding-chevron">▼</span></div><div class="finding-body"><div class="finding-meta"><div class="meta-block"><div class="meta-label">Huidig</div><div class="meta-value">"Meer dan 2000 clienten gingen u voor!" staat als standalone tekst. Google-score is een statische badge zonder actuele score.</div></div><div class="fix-block"><div class="meta-label">Fix</div><div class="meta-value">Toon prominent: ⭐ <strong>4.9/5</strong> op basis van 200+ Google Reviews + "2.000+ succesvolle trajecten" als één krachtige gecombineerde trust-balk.</div></div></div></div></div>
+        </div>
+      </div>
+
+      <div id="cro-flow" class="tab-content">
+        <div class="info-box"><strong>De volgorde van secties bepaalt het verhaal dat een bezoeker ervaart.</strong> Elke sectie moet de volgende opbouwen richting conversie.</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;">
+          <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)">Huidige volgorde vs. aanbevolen volgorde</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;">
+            <div style="padding:18px;border-right:1px solid var(--border);">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--orange);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em">Huidig</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">1</span>Hero (H1 + telefoon)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">2</span>5 feature-icons</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">3</span><strong>Contactformulier ← conversiedoel</strong></div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">4</span>Werkwijze (3 stappen)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">5</span>Social proof (reviews, 2000+)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">6</span>FAQ</div>
+              </div>
+            </div>
+            <div style="padding:18px;">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--green);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em">Aanbevolen</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">1</span>Hero (H1 + CTA-knop + trust-balk)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">2</span>Snel naar: schade-types (prominent)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">3</span>5 feature-icons (differentiators)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">4</span>Social proof (reviews + 2000+)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">5</span>Werkwijze (3 stappen)</div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">6</span><strong>Contactformulier + FAQ ← conversiedoel</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info-box" style="margin-bottom:0"><strong>Waarom deze volgorde?</strong> De bezoeker moet eerst overtuigd zijn (features + social proof + werkwijze) voordat ze een gevoelige situatie in een formulier beschrijven. Nu wordt het formulier te vroeg gepresenteerd — vóórdat vertrouwen is opgebouwd.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(190,135,87,0.12)">✍️</span>Copy alternatieven</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px">H1 — Alternatieven om te A/B-testen</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;gap:12px;padding:9px 12px;background:var(--surface2);border-radius:7px;font-size:13px;align-items:center"><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--orange);min-width:18px">A</span><div><strong style="color:var(--teal-dark)">"Letselschade? Wij regelen uw volledige vergoeding. Altijd gratis."</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">Outcome + differentiator</span></div></div>
+            <div style="display:flex;gap:12px;padding:9px 12px;background:var(--surface2);border-radius:7px;font-size:13px;align-items:center"><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--orange);min-width:18px">B</span><div><strong style="color:var(--teal-dark)">"U heeft een ongeluk gehad. Wij zorgen dat u krijgt waar u recht op heeft."</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">Empathisch + resultaatgericht</span></div></div>
+            <div style="display:flex;gap:12px;padding:9px 12px;background:var(--surface2);border-radius:7px;font-size:13px;align-items:center"><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--orange);min-width:18px">C</span><div><strong style="color:var(--teal-dark)">"Gratis letselschade advocaat — van aansprakelijkstelling tot uitbetaling."</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">SEO-sterk + full-service</span></div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px">Hero CTA-knop</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;">
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:6px"><span style="font-weight:700;color:var(--gold);margin-right:8px">A</span>"Meld uw schade gratis aan →"</div>
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:6px"><span style="font-weight:700;color:var(--gold);margin-right:8px">B</span>"Vraag gratis beoordeling aan"</div>
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:6px"><span style="font-weight:700;color:var(--gold);margin-right:8px">C</span>"Ja, beoordeel mijn zaak →"</div>
+            </div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px">Formulier verzendknop</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;">
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:6px"><span style="font-weight:700;color:var(--gold);margin-right:8px">A</span>"Ontvang gratis advies →"</div>
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:6px"><span style="font-weight:700;color:var(--gold);margin-right:8px">B</span>"Ja, beoordeel mijn zaak gratis"</div>
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:6px"><span style="font-weight:700;color:var(--gold);margin-right:8px">C</span>"Start mijn gratis traject"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(42,157,99,0.1)">✅</span>Actielijst — Homepage CRO</div>
+      <div class="checklist" id="checklist2">
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Primaire CTA-knop toevoegen in de hero ("Meld uw schade gratis aan")</div><div class="check-cat">Hero — Hoog · A/B testen</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Trust-balk toevoegen onder hero CTA's (sterren + reviews + 2000+)</div><div class="check-cat">Hero — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">"Mogelijk" verwijderen uit de hero subkop</div><div class="check-cat">Hero copy — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">H1 A/B-test opzetten (3 alternatieven hierboven)</div><div class="check-cat">Hero — Hoog · A/B testen</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Formulier CTA-knop herschrijven ("Ontvang gratis advies")</div><div class="check-cat">Formulier — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">reCAPTCHA vervangen door v3 (onzichtbaar)</div><div class="check-cat">Formulier — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">"Achternaam" veld verbergen of verwijderen</div><div class="check-cat">Formulier — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Trust-bullets toevoegen onder de verzendknop (gratis · vrijblijvend · vertrouwelijk)</div><div class="check-cat">Formulier — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Social proof sectie verplaatsen naar vóór het formulier</div><div class="check-cat">Paginavolgorde — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Google Reviews-score dynamisch tonen (actuele score + aantal)</div><div class="check-cat">Social proof — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">"Snel naar" links een eigen sectie geven direct onder de hero</div><div class="check-cat">Hero — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheck2(this)"><div class="check-box"></div><div><div class="check-text">Bedanktpagina optimaliseren: volgende stappen uitleggen na formulierverstuur</div><div class="check-cat">Post-conversie — Laag</div></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(190,135,87,0.12)">⚡</span>Quick Wins — Nu uitvoeren</div>
+      <div class="qw-grid">
+        <div class="qw-card"><div class="qw-title">"Mogelijk" weghalen uit de hero<span class="effort-tag effort-low">10 min</span></div><div class="qw-desc">Eén woord verwijderen dat actief vertrouwen ondermijnt. Geen design of dev nodig.</div></div>
+        <div class="qw-card"><div class="qw-title">CTA-knop tekst aanpassen<span class="effort-tag effort-low">10 min</span></div><div class="qw-desc">"Bericht versturen" → "Ontvang gratis advies". Direct aan te passen in WordPress.</div></div>
+        <div class="qw-card"><div class="qw-title">Trust-bullets toevoegen onder formulier<span class="effort-tag effort-low">20 min</span></div><div class="qw-desc">✓ Gratis · ✓ Vrijblijvend · ✓ Reactie binnen 1 werkdag. Kleine tekst, grote impact.</div></div>
+        <div class="qw-card"><div class="qw-title">Hero CTA-knop toevoegen<span class="effort-tag effort-medium">1-2 uur</span></div><div class="qw-desc">Primaire knop die anchor-linkt naar het formulier. Grootste verwachte conversiewinst van alle wijzigingen.</div></div>
+        <div class="qw-card"><div class="qw-title">Social proof naar boven verplaatsen<span class="effort-tag effort-medium">1-2 uur</span></div><div class="qw-desc">Reviews-sectie voor het formulier. Kan in WordPress door de sectie-volgorde aan te passen.</div></div>
+        <div class="qw-card"><div class="qw-title">reCAPTCHA v3 installeren<span class="effort-tag effort-medium">2-3 uur</span></div><div class="qw-desc">Plugin wisselen of custom implementatie. Verwijdert een zichtbare drempel in het conversiepad.</div></div>
+      </div>
+    </div>
+  </div><!-- /page-page-cro -->
+
+  <!-- PAGE CRO: OVER ONS -->
+  <div id="page-page-cro-overons" style="display:none">
+    <div class="page-header">
+      <div class="skill-tag">Skill — page-cro.md · Over ons</div>
+      <h1 class="page-title">Page CRO — Over ons</h1>
+      <p class="page-subtitle">Conversie-analyse van letseldirect.nl/over-ons/. Een "Over ons" pagina kan een krachtige conversiepagina zijn — mits de juiste elementen aanwezig zijn. Nu is dat niet het geval.</p>
+    </div>
+
+    <div class="month-progress">
+      <span class="mp-label">Actiepunten afgerond</span>
+      <div class="mp-bar"><div class="mp-fill" id="mpFillOO"></div></div>
+      <span class="mp-count" id="mpCountOO">0 / 10</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;">
+      <div class="score-card"><div class="score-label">Pagina type</div><div style="font-size:15px;font-weight:600;color:var(--teal-dark);margin:6px 0">Over ons</div><div class="score-note">Mix van warme leads en koude bezoekers die vertrouwen zoeken</div></div>
+      <div class="score-card"><div class="score-label">Primaire conversie</div><div style="font-size:15px;font-weight:600;color:var(--teal-dark);margin:6px 0">Formulier / bellen</div><div class="score-note">Dezelfde CTA als homepage — maar pagina doet niets om er naartoe te leiden</div></div>
+      <div class="score-card"><div class="score-label">CRO score</div><div class="score-value sv-red">3/10</div><div class="score-note">De pagina vertrouwt niet op haar sterkste troef: de mensen achter Letseldirect</div></div>
+    </div>
+
+    <!-- KERNPROBLEEM -->
+    <div style="background:rgba(192,57,43,0.05);border:1px solid rgba(192,57,43,0.18);border-radius:12px;padding:18px 20px;margin-bottom:28px;">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);margin-bottom:8px">Kernprobleem</div>
+      <div style="font-size:14px;color:var(--text);line-height:1.7">Een "Over ons" pagina is de meest onderschatte conversiepagina van een juridisch kantoor. Mensen die letselschade hebben opgelopen willen weten: <strong>wie help ik mij, zijn ze betrouwbaar, en is er iemand die ik kan vertrouwen?</strong> De huidige pagina beantwoordt geen van die vragen. Er zijn geen gezichten, geen verhalen, geen concrete bewijzen van expertise. In plaats daarvan staat er formele juridische registratietekst en een koude bullet-lijst.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(192,57,43,0.08)">🎯</span>Analyse per sectie</div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTabOO(this,'oo-hero')">Hero &amp; Opening</div>
+        <div class="tab" onclick="switchTabOO(this,'oo-team')">Team</div>
+        <div class="tab" onclick="switchTabOO(this,'oo-content')">Content</div>
+        <div class="tab" onclick="switchTabOO(this,'oo-cta')">CTA &amp; Formulier</div>
+      </div>
+
+      <!-- HERO -->
+      <div id="oo-hero" class="tab-content active">
+        <div class="info-box"><strong>Bezoekers op de "Over ons" pagina zijn al half overtuigd.</strong> Ze willen bevestiging. De hero moet die bevestiging onmiddellijk geven — niet gewoon "Over ons" als paginatitel tonen.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">Hero toont alleen de paginatitel — geen value prop, geen overtuiging</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">Grote teal banner met alleen de tekst "Over ons". De bezoeker krijgt geen enkele reden om door te lezen of actie te ondernemen.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Kans</div>
+                  <div class="meta-value">Bezoekers op "Over ons" zijn vaak op zoek naar vertrouwen. Gebruik de hero om direct de kernbelofte te bevestigen en een gevoel van verbinding te creëren.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix — Alternatieve hero headlines</div>
+                  <div class="meta-value">
+                    <strong>A:</strong> "Wij zijn er voor u. Al meer dan 2.000 slachtoffers gingen u voor."<br>
+                    <strong>B:</strong> "Gespecialiseerd, betrokken en altijd aan uw kant."<br>
+                    <strong>C:</strong> "Letseldirect — de mensen achter uw vergoeding." + subkop met 2-3 kernwaarden
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">De CTA-kaart ("Schadevergoeding berekenen") staat te vroeg — bezoeker is nog niet warm</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De oranje "Berekenen uw vergoeding" CTA-kaart staat direct naast de feature-bulletlijst, vóórdat de bezoeker ook maar iets heeft gelezen over wie Letseldirect is.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">De "Over ons" pagina bezoekers willen eerst vertrouwen opbouwen. Een directe salesknop voordat dat vertrouwen er is, voelt opdringerig en verlaagt de conversiekans.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Verplaats de calculator-CTA naar ónder de teamintroductie en social proof. Voeg een warmere formulier-CTA toe bovenaan: "Wilt u weten of u recht heeft op vergoeding? Vertel ons uw verhaal →"</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TEAM -->
+      <div id="oo-team" class="tab-content">
+        <div class="info-box"><strong>Een "Over ons" pagina zonder gezichten converteert significant minder.</strong> Mensen kiezen een advocaat op vertrouwen — en vertrouwen begint met een gezicht en een naam.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">Geen teamfoto's met namen en functies — grootste gemiste kans op de pagina</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">Er staat een generieke vergaderfoto. De advocatennamen staan alleen in de formele rechtsgebiedenregistratie-tekst. Geen enkel profiel, geen foto bij een naam.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Een bezoeker met letselschade wil weten: "Wie gaat mij helpen? Is dat iemand die ik kan vertrouwen?" Die vraag blijft volledig onbeantwoord. Dit verlaagt conversie én vertrouwen drastisch.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Maak individuele teamkaarten voor elke advocaat/jurist: profielfoto + naam + titel + specialisatie + korte persoonlijke zin. Bijv: "Mw. mr. N.C. Quindt — Letselschadeadvocaat · 10 jaar ervaring · Gespecialiseerd in verkeersongevallen."</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">Advocatennamen verschijnen alleen in droge juridische registratietekst</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">"Mw. mr. N.C. Quindt staat geregistreerd op het gebied letselschaderecht;" — Dit is compliance-taal, geen introductie. Het maakt de advocaten onpersoonlijk en formeel.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Vervang de registratielijst door een teamgrid met foto's. Verplaats de formele registratie-tekst naar een apart "Certificeringen" blok onderaan de pagina, of naar de footer. Het ís een trustsignaal — maar moet anders gepresenteerd worden.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Vergaderfoto toont geen menselijkheid of empathie</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De stockachtige vergaderfoto toont professionals in een overleg — professioneel maar koud. Er is geen visuele verbinding met de bezoeker die net een ongeluk heeft gehad.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Gebruik foto's waarbij advocaten direct in de camera kijken of met een cliënt spreken. Toon ook de kantooromgeving (benaderbaar, niet intimiderend). Menselijke foto's verhogen de conversie op juridische pagina's significant.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <div id="oo-content" class="tab-content">
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">Geen social proof op de pagina — nergens 2000+ cliënten of reviews vermeld</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">De "Over ons" pagina is bij uitstek de plek waar je vertrouwen opbouwt — maar er staan geen reviews, geen aantallen succesvolle zaken, geen concrete resultaten.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg een sectie toe: "Onze resultaten in cijfers" — 2.000+ trajecten, X jaar ervaring, ⭐ 4.9/5 op Google. Voeg 2–3 specifieke reviews toe die verwijzen naar een individuele advocaat bij naam.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">"Dit proces kost u niets" is goed maar staat te ver naar beneden</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De tekst over het kostenmodel staat pas na de teamfoto en rechtsgebieden-lijst. Dit is één van de meest conversie-verhogende boodschappen — maar de meeste bezoekers zien hem nooit.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Verplaats "Dit proces kost u niets" naar direct ónder de hero — als een prominente sectie met een duidelijk visueel accent. Dit is een bezwaar dat élke bezoeker heeft, en het moet vroeg worden weggenomen.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Geen verhaal of missie — waarom bestaat Letseldirect?</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">Er staat geen oprichtersverhaal, geen missie, geen "waarom"-verhaal. De pagina beschrijft wat Letseldirect doet, maar niet waarom ze het doen of wat hen drijft.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg een korte missie-paragraaf toe: "Wij geloven dat elk slachtoffer recht heeft op deskundige hulp, ongeacht zijn financiële situatie. Daarom werken wij nooit op voorschotbasis..." Dit creëert emotionele verbinding en onderscheid van concurrenten.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CTA & FORMULIER -->
+      <div id="oo-cta" class="tab-content">
+        <div class="info-box">Het formulier op de "Over ons" pagina heeft een betere koptekst dan de homepage: <strong>"Vertel ons wat er is gebeurd. Dat kost u niets!"</strong> — dit is een goed voorbeeld. Maar de aanloop ernaar toe is zwak.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">Geen contextuele link vanuit de pagina-inhoud naar het formulier</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">De pagina-inhoud (bullets, tekst over kosten) bouwt vertrouwen op maar er is geen moment waarop de lezer expliciet wordt uitgenodigd om actie te ondernemen vóór ze bij het formulier aankomen.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg na de "Dit proces kost u niets" sectie een inline CTA-zin toe: "Wilt u weten wat wij voor u kunnen betekenen? <strong>Vertel ons uw situatie →</strong>" als anchor-link naar het formulier.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Zelfde reCAPTCHA-frictie als op de homepage</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">Zelfde zichtbare reCAPTCHA checkbox als op de homepage — geldt voor alle formulieren op de site.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Site-breed vervangen door reCAPTCHA v3 of Cloudflare Turnstile. Dit is één fix die alle formulieren tegelijk verbetert.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-low">Laag</span>
+              <span class="finding-title">De "Liever telefonisch advies?" sectie is goed maar staat pas onderaan</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De telefonische contactsectie met "085 – 0606999" en "24/7 bereikbaar" staat onderaan de pagina, na het formulier.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Dit is een goede sectie — overweeg een kleinere versie hiervan ook bovenaan de pagina te plaatsen voor bezoekers die direct willen bellen zonder te scrollen.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- AANBEVOLEN PAGINA-STRUCTUUR -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(79,123,144,0.1)">🏗️</span>Aanbevolen pagina-structuur</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)">Van huidig → naar aanbevolen</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;">
+          <div style="padding:18px;border-right:1px solid var(--border);">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--orange);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em">Huidig</div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted);">
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">1</span>Hero: "Over ons" (alleen titel)</div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">2</span>Feature-bulletlijst + Calculator-CTA</div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">3</span>Generieke vergaderfoto</div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">4</span>Formulier (naast de foto)</div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">5</span>"Dit proces kost u niets" + rechtsgebieden</div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">6</span>Telefoon-sectie</div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">7</span>Schade-types navigatie</div>
+            </div>
+          </div>
+          <div style="padding:18px;">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--green);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em">Aanbevolen</div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">1</span><span>Hero: kernbelofte + social proof-cijfers <em style="color:var(--muted);font-size:12px">(2000+ trajecten, 4.9 ⭐)</em></span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">2</span><span>"Dit proces kost u niets" <em style="color:var(--muted);font-size:12px">(vroeg het grootste bezwaar wegnemen)</em></span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">3</span><span>Missie / waarom Letseldirect <em style="color:var(--muted);font-size:12px">(emotionele verbinding)</em></span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">4</span><span>Team-grid met foto's, namen en titels <em style="color:var(--muted);font-size:12px">(het grootste trust-element)</em></span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">5</span><span>Reviews met naam van advocaat erbij <em style="color:var(--muted);font-size:12px">(koppel persoon aan resultaat)</em></span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">6</span><span><strong>Formulier + "Of bel direct" telefoon</strong> <em style="color:var(--muted);font-size:12px">(conversiedoel)</em></span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;border-radius:50%;background:var(--teal-light);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">7</span><span>Certificeringen + rechtsgebiedenregistratie <em style="color:var(--muted);font-size:12px">(trust-detail onderaan)</em></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ACTIELIJST -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(42,157,99,0.1)">✅</span>Actielijst — Over ons CRO</div>
+      <div class="checklist" id="checklistOO">
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Hero herschrijven: van "Over ons" naar een kernbelofte met social proof-cijfers</div><div class="check-cat">Hero — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Teamgrid bouwen: profielfoto + naam + titel + korte bio per advocaat/jurist</div><div class="check-cat">Team — Hoog · grootste impact</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">"Dit proces kost u niets" verplaatsen naar direct ónder de hero</div><div class="check-cat">Content volgorde — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Missie-paragraaf schrijven: waarom bestaat Letseldirect?</div><div class="check-cat">Content — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Reviews toevoegen met vermelding van de specifieke advocaat die hielp</div><div class="check-cat">Social proof — Hoog</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Inline CTA-zin toevoegen na de kosteloos-sectie ("Vertel ons uw situatie →")</div><div class="check-cat">CTA — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Rechtsgebiedenregistratie verplaatsen naar onderaan als "Certificeringen" blok</div><div class="check-cat">Content structuur — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Calculator-CTA verplaatsen naar ónder de teamintroductie</div><div class="check-cat">CTA volgorde — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">Nieuwe teamfoto's laten maken: advocaten direct in camera, benaderbaar</div><div class="check-cat">Visuals — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckOO(this)"><div class="check-box"></div><div><div class="check-text">reCAPTCHA site-breed vervangen door v3 (geldt voor alle formulieren)</div><div class="check-cat">Formulier — Hoog · site-breed</div></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- QUICK WINS -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(190,135,87,0.12)">⚡</span>Quick Wins — Nu uitvoeren</div>
+      <div class="qw-grid">
+        <div class="qw-card"><div class="qw-title">"Dit proces kost u niets" naar boven<span class="effort-tag effort-low">30 min</span></div><div class="qw-desc">Sectie-volgorde aanpassen in WordPress. Direct het grootste bezwaar vroeger wegnemen.</div></div>
+        <div class="qw-card"><div class="qw-title">Hero tekst toevoegen<span class="effort-tag effort-low">20 min</span></div><div class="qw-desc">Voeg onder "Over ons" een subkop toe: "Al meer dan 2.000 slachtoffers hielpen wij met hun vergoeding." Geen design nodig.</div></div>
+        <div class="qw-card"><div class="qw-title">Inline CTA-zin toevoegen<span class="effort-tag effort-low">15 min</span></div><div class="qw-desc">Na de kosteloos-sectie een enkele zin met een ankerlink naar het formulier. Vijf minuten werk, directe conversiewinst.</div></div>
+        <div class="qw-card"><div class="qw-title">Missie-paragraaf schrijven<span class="effort-tag effort-low">45 min</span></div><div class="qw-desc">Twee alinea's over waarom Letseldirect bestaat en wat hen drijft. Geeft de pagina ziel en onderscheid.</div></div>
+        <div class="qw-card"><div class="qw-title">Teamgrid bouwen<span class="effort-tag effort-medium">halve dag</span></div><div class="qw-desc">Foto's + namen + titels + korte bio per persoon. Grootste single impact op vertrouwen en conversie van de hele "Over ons" pagina.</div></div>
+        <div class="qw-card"><div class="qw-title">Reviews met namen koppelen<span class="effort-tag effort-medium">1-2 uur</span></div><div class="qw-desc">Selecteer 3 reviews die een specifieke advocaat noemen en voeg die toe aan de pagina. Koppelt persoon aan resultaat.</div></div>
+      </div>
+    </div>
+  </div><!-- /page-page-cro-overons -->
+
+  <!-- PAGE CRO: REKENTOOL -->
+  <div id="page-page-cro-rekentool" style="display:none">
+    <div class="page-header">
+      <div class="skill-tag">Skills — signup-flow-cro.md + form-cro.md · Rekentool</div>
+      <h1 class="page-title">CRO — Schadevergoeding Rekentool</h1>
+      <p class="page-subtitle">Volledige stap-voor-stap analyse van de 4-stappen rekentool + uitslag pagina. De tool is de sterkste lead-generator op de site — elke frictie hier kost direct aanvragen.</p>
+    </div>
+
+    <div class="month-progress">
+      <span class="mp-label">Actiepunten afgerond</span>
+      <div class="mp-bar"><div class="mp-fill" id="mpFillRT"></div></div>
+      <span class="mp-count" id="mpCountRT">0 / 12</span>
+    </div>
+
+    <!-- WAT WERKT GOED -->
+    <div style="background:rgba(42,157,99,0.05);border:1px solid rgba(42,157,99,0.2);border-radius:12px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--green);margin-bottom:10px">✓ Wat al goed werkt</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:13px;color:var(--text);">
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Uitslag toont concreet bedrag (€48.000) + kans op vergoeding</div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Alle 3 stappen hebben duidelijke pictogrammen bij de opties</div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>"Dit heeft u ingevuld" samenvatting rechts op de uitslag</div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Uitslag-formulier heeft maar 3 velden — minder frictie dan hoofdformulier</div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Stap-indicator (1–2–3–4) geeft duidelijk voortgangsgevoel</div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Disclaimer over indicatiekarakter van het bedrag is aanwezig</div>
+      </div>
+    </div>
+
+    <!-- SCORES -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px;">
+      <div class="score-card"><div class="score-label">Intro + stap 1</div><div class="score-value sv-orange">5/10</div><div class="score-note">"je" ipv "u", knop below fold, multi-select onduidelijk</div></div>
+      <div class="score-card"><div class="score-label">Stap 2 — Tijdstip</div><div class="score-value sv-orange">5/10</div><div class="score-note">Pre-selectie "5+ jaar" is negatief suggestief, geen context</div></div>
+      <div class="score-card"><div class="score-label">Stap 3 — Letsel</div><div class="score-value sv-gold">7/10</div><div class="score-note">Goed — iconen aanwezig, maar tooltips en groepering ontbreken</div></div>
+      <div class="score-card"><div class="score-label">Stap 4 — Klachten</div><div class="score-value sv-orange">5/10</div><div class="score-note">"Klachtenpercentage" is jargon, geen "bijna klaar!" label</div></div>
+      <div class="score-card"><div class="score-label">Uitslag pagina</div><div class="score-value sv-gold">6/10</div><div class="score-note">Bedrag is sterk, maar CTA-knop, "kantooruren" en iconen kunnen beter</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(192,57,43,0.08)">🎯</span>Analyse per stap</div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTabRT(this,'rt-stap1')">Stap 1 — Intro</div>
+        <div class="tab" onclick="switchTabRT(this,'rt-stap2')">Stap 2 — Tijdstip</div>
+        <div class="tab" onclick="switchTabRT(this,'rt-stap3')">Stap 3 — Letsel</div>
+        <div class="tab" onclick="switchTabRT(this,'rt-stap4')">Stap 4 — Klachten</div>
+        <div class="tab" onclick="switchTabRT(this,'rt-uitslag')">Uitslag</div>
+      </div>
+
+      <!-- STAP 1 -->
+      <div id="rt-stap1" class="tab-content active">
+        <div class="info-box"><strong>Intro + Stap 1 — "Bij wat voor soort ongeval was u betrokken?"</strong> 7 tegels met pictogrammen. Meervoudige selectie is mogelijk maar niet gecommuniceerd.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">Taalinconsistentie: de intro gebruikt "je" terwijl de rest van de site "u" gebruikt</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">"In 1 minuut tijd geven wij een verwachting van de vergoeding die <strong>je</strong> zou kunnen ontvangen." — de gehele rest van de site spreekt bezoekers aan met "u".</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Voor iemand die net een ernstig ongeluk heeft gehad voelt de informele "je"-vorm onprofessioneel en inconsistent met het warme maar formele merk.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Vervang "je" door "u" in de intro én controleer alle andere teksten in de tool op consistentie: stap-labels, tooltips, veldlabels.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">"Volgende stap" knop is niet zichtbaar zonder scrollen — grootste drop-off risico</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De 7 tegels (5+2) vullen de volledige linkerkant. De "Volgende stap" knop staat pas ná de onderste rij — below the fold op de meeste schermen. Na het klikken op een tegel is er geen visuele hint dat er nog een actie nodig is.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Bezoekers die een tegel selecteren en niets zien gebeuren denken dat de tool stuk is en verlaten de pagina. Dit is waarschijnlijk de grootste drop-off in de hele flow.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix — 2 opties</div>
+                  <div class="meta-value"><strong>Optie A (aanbevolen):</strong> Maak de "Volgende stap" knop sticky — laat hem meeschuiven aan de onderkant zodat hij altijd in beeld is.<br><br><strong>Optie B:</strong> Auto-advance na selectie — direct doorgaan naar stap 2 zonder extra knopdruk. Werkt goed bij single-select vragen.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Meervoudige selectie is mogelijk maar nergens uitgelegd</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">Meerdere tegels kunnen tegelijk oranje worden geselecteerd, maar nergens staat "U kunt meerdere opties kiezen." Bezoekers weten niet of dit bedoeld is.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg boven de tegels toe: <em>"Selecteer alle situaties die van toepassing zijn."</em> Of, als multi-select niet nodig is, maak het single-select met auto-advance.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-low">Laag</span>
+              <span class="finding-title">Geen voortgangsbalk — bezoeker weet niet hoeveel stappen er nog zijn</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De stap-bolletjes (1-2-3-4) geven een idee maar geen voortgangspercentage of tijdsindicatie. De belofte "in 1 minuut" staat alleen in de intro.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg een dunne voortgangsbalk toe boven de stap-indicator: <strong>▓▓░░░░░░ Stap 1 van 4</strong>. Verlaagt de perceptie van moeite en verhoogt voltooiing.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- STAP 2 -->
+      <div id="rt-stap2" class="tab-content">
+        <div class="info-box"><strong>Stap 2 — "Hoelang is het geleden?"</strong> 5 tegels van 0-6 maanden tot 5+ jaar. Helder en goed leesbaar qua opmaak — maar één serieus inhoudelijk probleem.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">"5+ jaar" staat standaard pre-geselecteerd bij het laden van stap 2</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">Wanneer stap 2 laadt staat "5+ jaar" al in een bruine/geselecteerde kleur. Dit is waarschijnlijk een technische standaardwaarde die nooit bewust als UX-keuze is gemaakt.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Pre-selecties communiceren wat "normaal" is. "5+ jaar" als default is ontmoedigend voor de overgrote meerderheid van bezoekers die een recent incident hebben. Het kan ook zorgen dat mensen doorklikken zonder hun eigen situatie te selecteren.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Verwijder de pre-selectie volledig — één regelwijziging. Als er een default moet zijn, gebruik "0-6 maanden" (meest voorkomende situatie bij actief zoekende bezoekers).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Geen uitleg waarom dit gevraagd wordt</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">Bezoekers die al langere tijd wachten kunnen zich afvragen of het "te laat" is. De vraag zonder context wekt onnodig twijfel.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg een kleine subtekst toe: <em>"Letselschade kan tot 5 jaar na het incident worden geclaimd."</em> — Neemt het bezwaar weg en beantwoordt een vraag die veel bezoekers hebben.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- STAP 3 -->
+      <div id="rt-stap3" class="tab-content">
+        <div class="info-box"><strong>Stap 3 — "Wat is het type letsel?"</strong> 9 opties met pictogrammen. De iconen zijn aanwezig en consistent met de rest van de tool. Relatief de sterkste stap van de vier.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Technische termen als "Hersenletsel" en "Psychisch letsel" zonder uitleg</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">Voor mensen zonder medische achtergrond is het verschil tussen de categorieën niet altijd duidelijk. Ze vallen terug op "Overig" ook al past een specifieke categorie beter — wat de berekening minder nauwkeurig maakt.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg bij complexere opties een korte subtekst toe. Bijv: <em>"Hersenletsel — hersenschudding, vergeetachtigheid, concentratieproblemen"</em>. Of voeg een "Weet u het niet zeker? Kies Overig" hint toe onderaan de tegels.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-low">Laag</span>
+              <span class="finding-title">9 opties in een onregelmatig grid vergroot de beslissingstijd</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">5 tegels in rij 1, 4 tegels in rij 2 — de tweede rij is niet compleet. Meer keuzes = langere beslissingstijd (wet van Hick).</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Overweeg de meest voorkomende letseltypen te prioriteren (Rug/Nek, Ledematen, Kneuzingen) en de rest samen te voegen in "Anders". Of zorg voor een symmetrisch grid (3×3).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- STAP 4 -->
+      <div id="rt-stap4" class="tab-content">
+        <div class="info-box"><strong>Stap 4 — "Heeft u nog steeds klachten door het ongeval?"</strong> Ja/Deels/Nee knoppen, gevolgd door twee vrije invulvelden: klachtenpercentage en leeftijd.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">"Voor hoeveel procent heeft u nog klachten?" — onbegrijpelijk jargon voor een leek</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">Een open tekstveld voor een percentage. De gemiddelde bezoeker weet niet hoe ze hun klachten in een percentage moeten uitdrukken. Dit is medisch-juridisch jargon.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Bezoekers die "Ja" aanklikken bij klachten maar niet weten welk percentage in te vullen, staan stil. Dit is een directe blokkade vlak voor het eindresultaat.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Vervang het tekstveld door een visuele keuze-schaal: <strong>Lichte klachten · Matige klachten · Ernstige klachten · Volledig arbeidsongeschikt</strong>. Intern vertalen naar een percentage. Zelfde data, nul jargon.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Geen "Bijna klaar!" aanmoediging op de laatste stap</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Probleem</div>
+                  <div class="meta-value">Op stap 4 zijn alle bolletjes oranje, maar er is geen tekstuele aanmoediging. Bezoekers die het formulier bijna hebben ingevuld maar twijfelen, missen een zetje om door te zetten.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Voeg boven stap 4 toe: <strong>"Bijna klaar! Nog 1 vraag en u ziet uw resultaat."</strong> — kleine aanpassing, aantoonbaar effect op voltooiing.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- UITSLAG -->
+      <div id="rt-uitslag" class="tab-content">
+        <div class="info-box"><strong>De uitslag pagina is het sterkste onderdeel van de tool.</strong> Een concreet bedrag (€48.000) + kwalificatie ("Groot") + samenvatting van antwoorden rechts. Dit werkt goed — maar er zijn CRO-verbeteringen mogelijk.</div>
+        <div class="findings">
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">"tijdens kantooruren" in de beloftetekst is een conversiekiller buiten werktijd</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">"Vul uw gegevens in en wij nemen <strong>tijdens kantooruren</strong> binnen 2 uur contact met u op." — de homepage belooft "ook in het weekend bereikbaar" maar de uitslag spreekt dit tegen.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Veel bezoekers van de rekentool zijn 's avonds of in het weekend actief (na een ongeluk zoek je direct hulp, ook buiten kantooruren). "Kantooruren" neemt de urgentie weg en verlaagt de directe conversie.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Maak het tijdspecifiek en positief: <strong>"Wij bellen u terug op een moment dat u schikt — ook 's avonds en in het weekend."</strong> Of: <strong>"Wij nemen zo snel mogelijk contact met u op."</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">CTA-knop "Gegevens versturen" is de zwakste schakel op de sterkste pagina</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">"Gegevens versturen" — op een pagina waar de bezoeker net heeft gezien dat ze recht hebben op €48.000, is dit een enorme gemiste kans. De knoptekst communiceert niets van die urgentie of het voordeel.</div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">De uitslag is het hoogste motivatiemoment in de hele funnel. De bezoeker is enthousiast en klaar om te handelen — maar de knoptekst geeft geen richting of belofte.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Alternatieven om te testen</div>
+                  <div class="meta-value">
+                    <strong>A:</strong> "Ja, ik wil mijn vergoeding aanvragen →" (persoonlijk + actief)<br>
+                    <strong>B:</strong> "Ontvang gratis advies over uw €48.000 →" (bedrag herhalen = krachtig)<br>
+                    <strong>C:</strong> "Stuur mijn gegevens naar een advocaat →" (transparant over volgende stap)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Iconen in "Dit heeft u ingevuld" zijn generiek — matchen niet met de icons uit de stappen</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">Zowel "Verkeersongeval" als "Rug/Nekklachten" tonen hetzelfde generieke gebouw/rechtbank-icoon in de samenvatting. De context-specifieke iconen uit de tool worden niet hergebruikt.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Gebruik dezelfde pictogrammen op de uitslagpagina als in de stappen. Zo herkennen bezoekers hun eigen antwoorden direct — versterkt het gevoel dat de berekening echt op hun situatie is gebaseerd.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-medium">Middel</span>
+              <span class="finding-title">Formulier vraagt Woonplaats maar niet Naam — voelt onpersoonlijk bij terugbellen</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De drie velden op de uitslag zijn: E-mailadres, Telefoonnummer en Woonplaats. Naam ontbreekt. Een advocaat die terugbelt kan de persoon niet bij naam aanspreken.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Vervang "Woonplaats" door "Voornaam" als verplicht veld. Woonplaats is nuttig voor regionale routing maar kan intern worden afgeleid. Een persoonlijk gesprek begint met een naam.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-low">Laag</span>
+              <span class="finding-title">Disclaimer is lang en staat als lopende tekst — moeilijk leesbaar</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Huidig</div>
+                  <div class="meta-value">De juridische disclaimer staat als een blok kleine tekst direct onder het formulier. Noodzakelijk, maar in de huidige vorm maakt het de uitslag-pagina zwaarder.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Fix</div>
+                  <div class="meta-value">Verberg de disclaimer achter een "Meer informatie over deze berekening" toggle. De juridische inhoud blijft beschikbaar maar verstoort de conversie-flow niet.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FLOW VERGELIJKING -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(79,123,144,0.1)">🔄</span>Flow-verbeteringen — huidig vs. aanbevolen</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)">Per stap: probleem → oplossing</div>
+        <div style="padding:0;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+              <tr style="background:var(--surface2);">
+                <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);width:15%">Stap</th>
+                <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)">Huidig probleem</th>
+                <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)">Aanbevolen fix</th>
+                <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);width:12%">Prioriteit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border-soft)">
+                <td style="padding:12px 16px;font-weight:600;color:var(--teal-dark)">Intro</td>
+                <td style="padding:12px 16px;color:var(--muted)">"je" in plaats van "u"</td>
+                <td style="padding:12px 16px">Vervangen door "u" — consistentie met de rest van de site</td>
+                <td style="padding:12px 16px"><span class="priority-badge p-high">Hoog</span></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border-soft)">
+                <td style="padding:12px 16px;font-weight:600;color:var(--teal-dark)">Stap 1</td>
+                <td style="padding:12px 16px;color:var(--muted)">"Volgende stap" below fold + multi-select niet uitgelegd</td>
+                <td style="padding:12px 16px">Sticky knop of auto-advance + instructietekst toevoegen</td>
+                <td style="padding:12px 16px"><span class="priority-badge p-high">Hoog</span></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border-soft)">
+                <td style="padding:12px 16px;font-weight:600;color:var(--teal-dark)">Stap 2</td>
+                <td style="padding:12px 16px;color:var(--muted)">"5+ jaar" pre-geselecteerd</td>
+                <td style="padding:12px 16px">Pre-selectie verwijderen + subtekst over 5-jaar verjaringstermijn</td>
+                <td style="padding:12px 16px"><span class="priority-badge p-high">Hoog</span></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border-soft)">
+                <td style="padding:12px 16px;font-weight:600;color:var(--teal-dark)">Stap 3</td>
+                <td style="padding:12px 16px;color:var(--muted)">Technische termen zonder uitleg</td>
+                <td style="padding:12px 16px">Subtekst/tooltips per letseltype toevoegen</td>
+                <td style="padding:12px 16px"><span class="priority-badge p-medium">Middel</span></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border-soft)">
+                <td style="padding:12px 16px;font-weight:600;color:var(--teal-dark)">Stap 4</td>
+                <td style="padding:12px 16px;color:var(--muted)">"Klachtenpercentage" is jargon</td>
+                <td style="padding:12px 16px">Vervangen door visuele schaal: Licht · Matig · Ernstig · Volledig</td>
+                <td style="padding:12px 16px"><span class="priority-badge p-high">Hoog</span></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border-soft)">
+                <td style="padding:12px 16px;font-weight:600;color:var(--teal-dark)">Uitslag</td>
+                <td style="padding:12px 16px;color:var(--muted)">"Gegevens versturen" + "kantooruren"</td>
+                <td style="padding:12px 16px">CTA herschrijven + belofte aanpassen naar "ook 's avonds en weekend"</td>
+                <td style="padding:12px 16px"><span class="priority-badge p-high">Hoog</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ACTIELIJST -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(42,157,99,0.1)">✅</span>Actielijst — Rekentool CRO</div>
+      <div class="checklist" id="checklistRT">
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">"je" → "u" vervangen in intro en alle tool-teksten</div><div class="check-cat">Intro — Hoog · 15 minuten</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">Pre-selectie "5+ jaar" op stap 2 verwijderen</div><div class="check-cat">Stap 2 — Hoog · 15 minuten</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">"Bijna klaar!" label toevoegen op stap 4</div><div class="check-cat">Stap 4 — Middel · 20 minuten</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">"tijdens kantooruren" aanpassen in de uitslag-beloftetekst</div><div class="check-cat">Uitslag — Hoog · 15 minuten</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">CTA-knop uitslag herschrijven ("Ja, ik wil mijn vergoeding aanvragen →")</div><div class="check-cat">Uitslag — Hoog · A/B testen</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">Sticky "Volgende stap" knop implementeren (altijd zichtbaar)</div><div class="check-cat">Stap 1 — Hoog · 2-4 uur dev</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">"Klachtenpercentage" vervangen door visuele schaal (Licht/Matig/Ernstig/Volledig)</div><div class="check-cat">Stap 4 — Hoog · halve dag dev</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">Multi-select instructie toevoegen op stap 1 ("U kunt meerdere opties kiezen")</div><div class="check-cat">Stap 1 — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">Subtekst "Letselschade tot 5 jaar claimbaar" toevoegen op stap 2</div><div class="check-cat">Stap 2 — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">Tooltips/subtekst bij moeilijke letseltypen op stap 3 (Hersenletsel, Psychisch letsel)</div><div class="check-cat">Stap 3 — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">Correcte pictogrammen gebruiken in "Dit heeft u ingevuld" samenvatting</div><div class="check-cat">Uitslag — Middel</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckRT(this)"><div class="check-box"></div><div><div class="check-text">"Woonplaats" vervangen door "Voornaam" in het uitslag-formulier</div><div class="check-cat">Uitslag — Middel</div></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- QUICK WINS -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(190,135,87,0.12)">⚡</span>Quick Wins — Nu uitvoeren</div>
+      <div class="qw-grid">
+        <div class="qw-card"><div class="qw-title">"je" → "u" in de intro<span class="effort-tag effort-low">15 min</span></div><div class="qw-desc">Één tekstregel aanpassen in de tool-configuratie. Direct consistenter met de rest van de site.</div></div>
+        <div class="qw-card"><div class="qw-title">Pre-selectie "5+ jaar" verwijderen<span class="effort-tag effort-low">15 min</span></div><div class="qw-desc">Standaardwaarde resetten. Verwijdert een negatieve suggestie die bezoekers ontmoedigt.</div></div>
+        <div class="qw-card"><div class="qw-title">"tijdens kantooruren" aanpassen<span class="effort-tag effort-low">15 min</span></div><div class="qw-desc">Tekstregel op de uitslag aanpassen naar "ook 's avonds en weekend". Consistent met homepage belofte.</div></div>
+        <div class="qw-card"><div class="qw-title">CTA-knop uitslag herschrijven<span class="effort-tag effort-low">20 min</span></div><div class="qw-desc">"Gegevens versturen" → "Ja, ik wil mijn vergoeding aanvragen →". Op het hoogste motivatiemoment in de funnel.</div></div>
+        <div class="qw-card"><div class="qw-title">Sticky "Volgende stap" knop<span class="effort-tag effort-medium">2-4 uur</span></div><div class="qw-desc">CSS position:sticky op de navigatieknop. Lost het grootste drop-off risico in stap 1 op.</div></div>
+        <div class="qw-card"><div class="qw-title">Klachten-slider implementeren<span class="effort-tag effort-medium">halve dag</span></div><div class="qw-desc">Vervangt het moeilijkste invulveld door een begrijpelijke keuze. Verwijdert de blokkade vlak voor het eindresultaat.</div></div>
+      </div>
+    </div>
+  </div><!-- /page-page-cro-rekentool -->
+
+  <!-- SCHEMA MARKUP PAGE -->
+  <div id="page-schema-markup" style="display:none">
+    <div class="page-header">
+      <div class="skill-tag">Skill — schema-markup.md</div>
+      <h1 class="page-title">Schema Markup — Letseldirect.nl</h1>
+      <p class="page-subtitle">Structured data analyse en kant-en-klare JSON-LD implementatie. Juridische dienstverleners horen bij de YMYL-categorie — Google beloont correcte schema markup hier met rich results die direct meer clicks opleveren.</p>
+    </div>
+
+    <div class="month-progress">
+      <span class="mp-label">Schema-types geïmplementeerd</span>
+      <div class="mp-bar"><div class="mp-fill" id="mpFillSM"></div></div>
+      <span class="mp-count" id="mpCountSM">0 / 7</span>
+    </div>
+
+    <!-- HUIDIG VS ONTBREEKT -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;">
+      <div style="background:rgba(42,157,99,0.05);border:1px solid rgba(42,157,99,0.2);border-radius:12px;padding:16px 18px;">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--green);margin-bottom:10px">✓ Aanwezig (Yoast gegenereerd)</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--green)">✓</span> <code>WebPage</code> — op elke pagina</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--green)">✓</span> <code>WebSite</code> — sitewide</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--green)">✓</span> <code>BreadcrumbList</code> — op elke pagina</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--green)">✓</span> <code>ImageObject</code> — op pagina's met afbeeldingen</div>
+        </div>
+      </div>
+      <div style="background:rgba(192,57,43,0.05);border:1px solid rgba(192,57,43,0.18);border-radius:12px;padding:16px 18px;">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);margin-bottom:10px">✗ Ontbreekt volledig</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>LegalService</code> — meest kritisch</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>Organization</code> — geen bedrijfsschema</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>LocalBusiness</code> — 12 vestigingen, 0 schema</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>FAQPage</code> — uitgebreide FAQ, geen schema</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>AggregateRating</code> — 2000+ cliënten, geen sterren</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>Article</code> — blog zonder artikel-schema</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red)">✗</span> <code>Person</code> — advocaten niet benoemd</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS PER SCHEMA TYPE -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(192,57,43,0.08)">🏷️</span>Implementatie per schema-type</div>
+      <div class="tabs" style="flex-wrap:wrap;">
+        <div class="tab active" onclick="switchTabSM(this,'sm-legal')">LegalService</div>
+        <div class="tab" onclick="switchTabSM(this,'sm-org')">Organization</div>
+        <div class="tab" onclick="switchTabSM(this,'sm-local')">LocalBusiness</div>
+        <div class="tab" onclick="switchTabSM(this,'sm-faq')">FAQPage</div>
+        <div class="tab" onclick="switchTabSM(this,'sm-rating')">AggregateRating</div>
+        <div class="tab" onclick="switchTabSM(this,'sm-article')">Article</div>
+        <div class="tab" onclick="switchTabSM(this,'sm-person')">Person</div>
+      </div>
+
+      <!-- LEGALSERVICE -->
+      <div id="sm-legal" class="tab-content active">
+        <div class="info-box">
+          <strong>Prioriteit: Hoog.</strong> Dit is het meest kritische schema voor Letseldirect. <code>LegalService</code> is een subtype van <code>LocalBusiness</code> en vertelt Google expliciet dat dit een juridisch kantoor is. Dit activeert rich results zoals openingstijden, sterren en contactinformatie direct in de zoekresultaten.
+        </div>
+        <div class="findings" style="margin-bottom:16px;">
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">LegalService ontbreekt — Google weet niet dat dit een advocatenkantoor is</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Impact</div>
+                  <div class="meta-value">Zonder <code>LegalService</code> schema mist Letseldirect kans op: sterren in SERP, openingstijden in Google, Knowledge Panel, betere ranking voor lokale zoekopdrachten als "letselschade advocaat Heerlen".</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Implementatie — Yoast SEO</div>
+                  <div class="meta-value">Ga naar Yoast SEO → Zoekweergave → Kennis-paneel → Organisatietype → Kies "LegalService". Voeg daarna het onderstaande JSON-LD toe als aanvulling.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Toevoegen aan &lt;head&gt; van de homepage</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": "LegalService",
+  "@id": "https://www.letseldirect.nl/#legalservice",
+  "name": "Letseldirect Letselschade Advocaten",
+  "description": "Gespecialiseerde letselschade advocaten. Wij helpen slachtoffers kosteloos bij het verhalen van schadevergoeding na verkeersongevallen, bedrijfsongevallen en medische fouten.",
+  "url": "https://www.letseldirect.nl",
+  "telephone": "+31850606999",
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="254c4b434a65494051564049414c574046510b4b49">[email&#160;protected]</a>",
+  "priceRange": "Gratis voor het slachtoffer",
+  "paymentAccepted": "Kosten worden verhaald op wederpartij",
+  "currenciesAccepted": "EUR",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+      "opens": "09:00",
+      "closes": "21:00"
+    }
+  ],
+  "areaServed": {
+    "@type": "Country",
+    "name": "Nederland"
+  },
+  "serviceType": [
+    "Letselschade",
+    "Verkeersongeval schadevergoeding",
+    "Bedrijfsongeval schadevergoeding",
+    "Medische fout schadevergoeding",
+    "Smartengeld"
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Jan Campertstraat 5",
+    "addressLocality": "Heerlen",
+    "postalCode": "6416 SG",
+    "addressCountry": "NL"
+  },
+  "sameAs": [
+    "https://nl.linkedin.com/company/letseldirect-advocaten",
+    "https://nl-nl.facebook.com/letseldirect/",
+    "https://www.instagram.com/letseldirect/"
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <!-- ORGANIZATION -->
+      <div id="sm-org" class="tab-content">
+        <div class="info-box">
+          <strong>Prioriteit: Hoog.</strong> <code>Organization</code> schema vertelt Google wie Letseldirect is, inclusief logo, contactinfo en social media profielen. Dit is de basis voor het Knowledge Panel rechts in Google.
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Toevoegen aan de homepage (combineer met LegalService via @graph)</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://www.letseldirect.nl/#organization",
+  "name": "Letseldirect Letselschade Advocaten",
+  "alternateName": "Letseldirect",
+  "url": "https://www.letseldirect.nl",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://www.letseldirect.nl/wp-content/themes/letseldirect/img/logo.png",
+    "width": 218,
+    "height": 69
+  },
+  "foundingDate": "2015",
+  "telephone": "+31850606999",
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a7cec9c1c8e7cbc2d3d4c2cbc3ced5c2c4d389c9cb">[email&#160;protected]</a>",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Jan Campertstraat 5",
+    "addressLocality": "Heerlen",
+    "postalCode": "6416 SG",
+    "addressCountry": "NL"
+  },
+  "sameAs": [
+    "https://nl.linkedin.com/company/letseldirect-advocaten",
+    "https://nl-nl.facebook.com/letseldirect/",
+    "https://www.instagram.com/letseldirect/"
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <!-- LOCALBUSINESS -->
+      <div id="sm-local" class="tab-content">
+        <div class="info-box">
+          <strong>Prioriteit: Hoog.</strong> Letseldirect heeft 12 vestigingen maar <strong>geen enkele heeft LocalBusiness schema</strong>. Dit is een grote gemiste kans voor lokale zoekresultaten. Herhaal dit schema voor elke locatie-pagina.
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;margin-bottom:12px;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Template per locatiepagina (voorbeeld: Heerlen)</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": ["LegalService", "LocalBusiness"],
+  "@id": "https://www.letseldirect.nl/letselschade-advocaat-heerlen/#locatie",
+  "name": "Letseldirect — Letselschade Advocaat Heerlen",
+  "url": "https://www.letseldirect.nl/letselschade-advocaat-heerlen/",
+  "telephone": "+31850606999",
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7811161e1738141d0c0b1d141c110a1d1b0c561614">[email&#160;protected]</a>",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Jan Campertstraat 5",
+    "addressLocality": "Heerlen",
+    "postalCode": "6416 SG",
+    "addressRegion": "Limburg",
+    "addressCountry": "NL"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 50.8881,
+    "longitude": 5.9794
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Saturday","Sunday"],
+      "opens": "09:00",
+      "closes": "17:00"
+    }
+  ],
+  "priceRange": "Gratis",
+  "parentOrganization": {
+    "@id": "https://www.letseldirect.nl/#organization"
+  }
+}</pre>
+        </div>
+        <div class="info-box">
+          <strong>Implementatie tip:</strong> Maak in Yoast SEO een custom veld aan of gebruik een custom JSON-LD plugin (bijv. "Schema &amp; Structured Data for WP") om per locatiepagina de geo-coördinaten en het adres in te vullen. De template hierboven is per vestiging aan te passen — verander <code>addressLocality</code>, <code>geo</code>, <code>streetAddress</code> en de <code>@id</code>.
+        </div>
+      </div>
+
+      <!-- FAQPAGE -->
+      <div id="sm-faq" class="tab-content">
+        <div class="info-box">
+          <strong>Prioriteit: Hoog.</strong> De homepage heeft 12+ FAQ-vragen met uitgebreide antwoorden. Zonder <code>FAQPage</code> schema mist Letseldirect de kans op FAQ rich results — uitklapbare antwoorden direct in Google, die de SERP-ruimte tot 3× vergroten.
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Toevoegen aan homepage (eerste 3 FAQ's als voorbeeld)</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Wat kost een letselschade advocaat?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In veruit de meeste gevallen kost het niets. De juridische kosten worden verhaald op de aansprakelijke wederpartij of verzekeraar. Alleen bij een rechtbankprocedure kunnen kosten ontstaan, maar dit bespreken wij altijd vooraf met u."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Hoe hoog is de schadevergoeding die ik kan krijgen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "De hoogte van de schadevergoeding hangt af van meerdere factoren: het type letsel, de ernst van de klachten, de duur van het herstel, eventuele arbeidsongeschiktheid en de invloed op uw dagelijks leven. Via onze gratis schadecalculator kunt u een eerste indicatie krijgen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is het al te laat als het incident al een tijdje geleden was?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Letselschade kan tot 5 jaar na het incident worden geclaimd. Neem contact met ons op — wij beoordelen gratis en vrijblijvend of uw zaak nog claimbaar is."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kan ik overstappen van een andere advocaat naar Letseldirect?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, dat is in vrijwel alle gevallen mogelijk. Wij nemen uw dossier over en beoordelen gratis of er kansen zijn die uw vorige advocaat heeft gemist. De overstap is kosteloos."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ik heb een rechtsbijstandverzekering. Heb ik dan nog recht op een eigen advocaat?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja. U heeft altijd het recht om een eigen letselschade advocaat in te schakelen, ook als u een rechtsbijstandverzekering heeft. Letselschade is een specialisme — een gespecialiseerd kantoor behaalt doorgaans betere resultaten."
+      }
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <!-- AGGREGATERATING -->
+      <div id="sm-rating" class="tab-content">
+        <div class="info-box">
+          <strong>Prioriteit: Hoog.</strong> Letseldirect heeft 2.000+ cliënten en een 4.9/5 Google-score. Zonder <code>AggregateRating</code> schema verschijnen er geen sterren in Google. Sterren in de SERP verhogen de CTR gemiddeld 15–30%.
+        </div>
+        <div class="findings" style="margin-bottom:14px;">
+          <div class="finding">
+            <div class="finding-header" onclick="toggleFinding(this)">
+              <span class="priority-badge p-high">Hoog</span>
+              <span class="finding-title">AggregateRating vereist dat reviews op de eigen pagina staan — niet alleen op Google</span>
+              <span class="finding-chevron">▼</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-meta">
+                <div class="meta-block">
+                  <div class="meta-label">Vereiste</div>
+                  <div class="meta-value">Google staat AggregateRating alleen toe als de reviews die je markup gebruikt ook daadwerkelijk zichtbaar op de pagina staan. Je mag niet puur je Google Reviews score markuppen zonder die reviews op je eigen site te tonen.</div>
+                </div>
+                <div class="fix-block">
+                  <div class="meta-label">Oplossing</div>
+                  <div class="meta-value">Toon de Google Reviews op de homepage (er staan al 3 reviews) en voeg het schema toe op basis van de reviews die zichtbaar zijn. Gebruik <code>ratingValue: 4.9</code> en <code>reviewCount</code> op basis van het actuele aantal Google Reviews.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Combineer met LegalService schema (voeg toe aan het @graph)</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": "LegalService",
+  "name": "Letseldirect Letselschade Advocaten",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "bestRating": "5",
+    "worstRating": "1",
+    "ratingCount": "200",
+    "reviewCount": "200"
+  },
+  "review": [
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "Susanne Büttgen"
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "Eersteklas, perfecte regeling van alle zaken. Professioneel en deskundig team die zich voor 100% inzetten.",
+      "datePublished": "2023-01-01"
+    },
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "Zafer Avci"
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "Alles verliep super snel en lekker soepel. Resultaat was ook RUIM boven verwachting!",
+      "datePublished": "2023-01-01"
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <!-- ARTICLE -->
+      <div id="sm-article" class="tab-content">
+        <div class="info-box">
+          <strong>Prioriteit: Middel.</strong> Blog-artikelen van Letseldirect hebben geen <code>Article</code> schema. Dit mist kansen voor Google News zichtbaarheid, rich results bij nieuwsresultaten en betere E-E-A-T signalen.
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Template per blogartikel (Yoast kan dit automatisch genereren)</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "[Titel van het artikel]",
+  "description": "[Meta description]",
+  "image": "[URL van de featured image]",
+  "datePublished": "[ISO datum: 2024-03-15T09:00:00+01:00]",
+  "dateModified": "[ISO datum laatste update]",
+  "author": {
+    "@type": "Person",
+    "name": "Mr. [naam advocaat]",
+    "url": "https://www.letseldirect.nl/over-ons/",
+    "jobTitle": "Letselschade Advocaat",
+    "worksFor": {
+      "@id": "https://www.letseldirect.nl/#organization"
+    }
+  },
+  "publisher": {
+    "@id": "https://www.letseldirect.nl/#organization"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "[URL van het artikel]"
+  }
+}</pre>
+        </div>
+        <div class="info-box" style="margin-top:12px;margin-bottom:0">
+          <strong>Yoast tip:</strong> Activeer Article schema automatisch via Yoast SEO → Zoekweergave → Inhoudstypen → Berichten → Schema → "Artikel". Zorg dat elk bericht een auteur heeft met een gevuld auteursprofiel.
+        </div>
+      </div>
+
+      <!-- PERSON -->
+      <div id="sm-person" class="tab-content">
+        <div class="info-box">
+          <strong>Prioriteit: Middel.</strong> De individuele advocaten bij Letseldirect zijn nergens als <code>Person</code> of <code>Attorney</code> gemarkeerd. Dit versterkt E-E-A-T aanzienlijk voor YMYL-content — Google wil weten wie de expert achter de informatie is.
+        </div>
+        <div style="background:var(--teal-dark);border-radius:10px;padding:18px;font-size:12px;font-family:'Courier New',monospace;color:#a8d8ea;line-height:1.7;overflow-x:auto;">
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:0.06em;">JSON-LD — Per advocaat/auteurspagina (voorbeeld)</div>
+          <pre style="margin:0;white-space:pre-wrap;color:#edf0f7">{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://www.letseldirect.nl/over-ons/#nc-quindt",
+  "name": "Mw. mr. N.C. Quindt",
+  "jobTitle": "Letselschade Advocaat",
+  "description": "Geregistreerd letselschadeadvocaat bij de Nederlandse Orde van Advocaten. Gespecialiseerd in verkeersongevallen en medische fouten.",
+  "url": "https://www.letseldirect.nl/over-ons/",
+  "worksFor": {
+    "@id": "https://www.letseldirect.nl/#organization"
+  },
+  "hasCredential": {
+    "@type": "EducationalOccupationalCredential",
+    "credentialCategory": "Geregistreerd Letselschaderecht",
+    "recognizedBy": {
+      "@type": "Organization",
+      "name": "Nederlandse Orde van Advocaten"
+    }
+  }
+}</pre>
+        </div>
+        <div class="info-box" style="margin-top:12px;margin-bottom:0">
+          <strong>Koppeling:</strong> Voeg per blogartikel en contentpagina een <code>author</code> veld toe dat verwijst naar de <code>@id</code> van de betreffende advocaat. Dit creëert een verifieerbaar netwerk van expertise dat Google sterk waardeert voor YMYL-content.
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- IMPLEMENTATIE VOLGORDE -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(79,123,144,0.1)">📋</span>Aanbevolen implementatievolgorde</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:var(--surface2)">
+              <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);width:5%">#</th>
+              <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)">Schema type</th>
+              <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)">Waar toevoegen</th>
+              <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)">Verwacht resultaat</th>
+              <th style="padding:10px 16px;text-align:left;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);width:12%">Tijd</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border-soft)">
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">1</td>
+              <td style="padding:11px 16px"><code>LegalService</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">Homepage &lt;head&gt;</td>
+              <td style="padding:11px 16px;color:var(--muted)">Betere lokale ranking, Knowledge Panel</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-low">1 uur</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-soft)">
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">2</td>
+              <td style="padding:11px 16px"><code>FAQPage</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">Homepage &lt;head&gt;</td>
+              <td style="padding:11px 16px;color:var(--muted)">Uitklapbare FAQ in Google SERP</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-low">1 uur</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-soft)">
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">3</td>
+              <td style="padding:11px 16px"><code>AggregateRating</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">Homepage &lt;head&gt;</td>
+              <td style="padding:11px 16px;color:var(--muted)">⭐ sterren in Google SERP</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-low">1 uur</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-soft)">
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">4</td>
+              <td style="padding:11px 16px"><code>LocalBusiness</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">12× locatiepagina's</td>
+              <td style="padding:11px 16px;color:var(--muted)">Lokale SERP-zichtbaarheid per stad</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-medium">halve dag</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-soft)">
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">5</td>
+              <td style="padding:11px 16px"><code>Organization</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">Homepage &lt;head&gt;</td>
+              <td style="padding:11px 16px;color:var(--muted)">Knowledge Panel verbeteren</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-low">30 min</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-soft)">
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">6</td>
+              <td style="padding:11px 16px"><code>Article</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">Alle blogartikelen (Yoast)</td>
+              <td style="padding:11px 16px;color:var(--muted)">E-E-A-T versterking, rich results</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-low">30 min</span></td>
+            </tr>
+            <tr>
+              <td style="padding:11px 16px;font-weight:700;color:var(--teal-dark)">7</td>
+              <td style="padding:11px 16px"><code>Person</code></td>
+              <td style="padding:11px 16px;color:var(--muted)">Over ons + auteurspagina's</td>
+              <td style="padding:11px 16px;color:var(--muted)">YMYL E-E-A-T verbetering</td>
+              <td style="padding:11px 16px"><span class="effort-tag effort-medium">1 dag</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ACTIELIJST -->
+    <div class="section">
+      <div class="section-title"><span class="section-icon" style="background:rgba(42,157,99,0.1)">✅</span>Actielijst — Schema Markup</div>
+      <div class="checklist" id="checklistSM">
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">LegalService JSON-LD toevoegen aan homepage &lt;head&gt;</div><div class="check-cat">Homepage — Hoog · 1 uur</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">FAQPage schema toevoegen voor de 5+ meest gestelde vragen op de homepage</div><div class="check-cat">Homepage — Hoog · 1 uur</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">AggregateRating toevoegen (4.9/5 · 200+ reviews) — zorg dat reviews ook op de pagina staan</div><div class="check-cat">Homepage — Hoog · 1 uur</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">Organization schema toevoegen of updaten in Yoast SEO instellingen</div><div class="check-cat">Sitewide — Hoog · 30 min</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">LocalBusiness schema implementeren op alle 12 locatiepagina's</div><div class="check-cat">Locaties — Hoog · halve dag</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">Article schema activeren voor blogartikelen via Yoast SEO instellingen</div><div class="check-cat">Blog — Middel · 30 min</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">Person schema toevoegen voor elke advocaat op de Over ons pagina</div><div class="check-cat">Over ons — Middel · 1 dag</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">Valideren via Rich Results Test (search.google.com/test/rich-results)</div><div class="check-cat">Alle schema's — Hoog · na implementatie</div></div></div>
+        <div class="checklist-item" onclick="toggleCheckSM(this)"><div class="check-box"></div><div><div class="check-text">Search Console monitoren op schema-fouten (Enhancements rapport)</div><div class="check-cat">Monitoring — Doorlopend</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- /page-schema-markup -->
+
+  <!-- PLACEHOLDER PAGES -->
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    const placeholders = {
+      'page-cro': null, // already rendered above
+
+      'signup-flow-cro': ['📝','Signup Flow CRO','Aanmeldflow en contactformulier optimaliseren.','signup-flow-cro.md'],
+      'form-cro': ['✏️','Form CRO','Formulieren optimaliseren voor maximale conversie.','form-cro.md'],
+      'popup-cro': ['💬','Popup CRO','Exit-intent popups en engagement-triggers.','popup-cro.md'],
+      'paywall-upgrade-cro': ['⬆️','Paywall / Upgrade CRO','Bezoekers omzetten naar actieve aanvragers.','paywall-upgrade-cro.md'],
+      'onboarding-cro': ['🎯','Onboarding CRO','Eerste ervaringen van nieuwe cliënten optimaliseren.','onboarding-cro.md'],
+      'analytics-tracking': ['📊','Analytics & Tracking','Uitgebreide tracking — GA4, GTM, conversies en dashboards.','analytics-tracking.md'],
+      'site-architecture': ['🏗️','Site Architectuur','Sitestructuur, navigatie en URL-hiërarchie optimaliseren.','site-architecture.md'],
+      'schema-markup': ['🏷️','Schema Markup','Structured data voor rich results in Google.','schema-markup.md'],
+      'ai-seo': ['🤖','AI SEO','Optimaliseren voor ChatGPT, Perplexity en AI Overviews.','ai-seo.md'],
+      'programmatic-seo': ['⚡','Programmatische SEO','SEO-pagina\'s op schaal genereren voor locaties en schadetypen.','programmatic-seo.md'],
+      'content-strategy': ['📅','Content Strategie','Contentkalender en topical authority voor letselschade.','content-strategy.md'],
+      'copywriting': ['✍️','Copywriting','Landingspagina\'s en salescopy herschrijven.','copywriting.md'],
+      'copy-editing': ['🖊️','Copy Editing','Bestaande copy polijsten en verbeteren.','copy-editing.md'],
+      'social-content': ['📱','Social Content','LinkedIn, Facebook en Instagram content.','social-content.md'],
+      'paid-ads': ['💰','Paid Ads','Google Ads en Meta campagnestrategie.','paid-ads.md'],
+      'ad-creative': ['🎨','Ad Creative','Advertentieteksten en visuals op schaal genereren.','ad-creative.md'],
+      'email-sequence': ['📧','Email Sequence','Nurture-sequenties voor warme leads.','email-sequence.md'],
+      'cold-email': ['📨','Cold Email','Outreach naar doorverwijzers: artsen, fysiotherapeuten, werkgevers.','cold-email.md'],
+      'lead-magnets': ['🧲','Lead Magnets','Waardevolle downloads om e-mailadressen te verzamelen.','lead-magnets.md'],
+      'churn-prevention': ['🔄','Churn Prevention','Cliënten betrokken houden tijdens het traject.','churn-prevention.md'],
+      'marketing-ideas': ['💡','Marketing Ideeën','Creatieve groei-ideeën specifiek voor Letseldirect.','marketing-ideas.md'],
+      'pricing-strategy': ['🏷️','Pricing Strategie','Het gratis model nog sterker communiceren.','pricing-strategy.md'],
+      'launch-strategy': ['🚀','Launch Strategie','Nieuwe diensten of locaties lanceren.','launch-strategy.md'],
+      'competitor-alternatives': ['🥊','Concurrentie-analyse','Concurrenten als alternatief positioneren in Google.','competitor-alternatives.md'],
+      'free-tool-strategy': ['🛠️','Gratis Tool Strategie','De schadecalculator als marketinginstrument maximaliseren.','free-tool-strategy.md'],
+      'referral-program': ['🤝','Referral Programma','Verwijzingsnetwerk opzetten met zorgprofessionals.','referral-program.md'],
+      'marketing-psychology': ['🧠','Marketing Psychologie','Psychologische principes toepassen in copy en design.','marketing-psychology.md'],
+      'ab-test-setup': ['🧪','A/B Test Setup','Statistisch onderbouwde tests opzetten.','ab-test-setup.md'],
+      'sales-enablement': ['📞','Sales Enablement','Intake-gesprekken en opvolging optimaliseren.','sales-enablement.md'],
+      'revops': ['⚙️','RevOps','Pipeline, CRM en revenue operations stroomlijnen.','revops.md'],
+    };
+
+    for (const [id, data] of Object.entries(placeholders)) {
+      if (!data) continue;
+      const [icon, title, desc, skill] = data;
+      const div = document.createElement('div');
+      div.id = 'page-' + id;
+      div.style.display = 'none';
+      div.innerHTML = `<div class="coming-soon"><div class="cs-icon">${icon}</div><h3>${title}</h3><p>${desc}</p><div class="cs-skill-tag">Skill: ${skill}</div></div>`;
+      document.querySelector('.main').appendChild(div);
+    }
+  </script>
+
+</main>
+</div>
+
+<script>
+  function showPage(id, el) {
+    // Support both 'seo-audit' → 'page-seo-audit' and 'page-cro' → 'page-page-cro'
+    document.querySelectorAll('[id^="page-"]').forEach(p => p.style.display = 'none');
+    const fullId = 'page-' + id;
+    const target = document.getElementById(fullId);
+    if (target) target.style.display = 'block';
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el && el.classList) el.classList.add('active');
+    const m = document.querySelector('.main');
+    if (m) m.scrollTop = 0;
+  }
+
+  // Init: show overview page by default
+  (function init() {
+    document.querySelectorAll('[id^="page-"]').forEach(p => p.style.display = 'none');
+    const overview = document.getElementById('page-overview');
+    if (overview) overview.style.display = 'block';
+  })();
+
+  function toggleFinding(header) {
+    header.closest('.finding').classList.toggle('open');
+  }
+
+  function switchTabSM(tab, contentId) {
+    tab.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    ['sm-legal','sm-org','sm-local','sm-faq','sm-rating','sm-article','sm-person'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  function toggleCheckSM(item) {
+    item.classList.toggle('checked');
+    const total = document.querySelectorAll('#checklistSM .checklist-item').length;
+    const done  = document.querySelectorAll('#checklistSM .checklist-item.checked').length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('mpFillSM').style.width = pct + '%';
+    document.getElementById('mpCountSM').textContent = done + ' / ' + total;
+  }
+
+  function switchTabRT(tab, contentId) {
+    tab.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    ['rt-intro','rt-stap1','rt-stap2','rt-stap3','rt-stap4'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  function toggleCheckRT(item) {
+    item.classList.toggle('checked');
+    const total = document.querySelectorAll('#checklistRT .checklist-item').length;
+    const done  = document.querySelectorAll('#checklistRT .checklist-item.checked').length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('mpFillRT').style.width = pct + '%';
+    document.getElementById('mpCountRT').textContent = done + ' / ' + total;
+  }
+
+  function switchTabOO(tab, contentId) {
+    tab.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    ['oo-hero','oo-team','oo-content','oo-cta'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  function toggleCheckOO(item) {
+    item.classList.toggle('checked');
+    const total = document.querySelectorAll('#checklistOO .checklist-item').length;
+    const done  = document.querySelectorAll('#checklistOO .checklist-item.checked').length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('mpFillOO').style.width = pct + '%';
+    document.getElementById('mpCountOO').textContent = done + ' / ' + total;
+  }
+
+  function switchTabCro(tab, contentId) {
+    tab.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    ['cro-hero','cro-form','cro-proof','cro-flow'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  function toggleCheck2(item) {
+    item.classList.toggle('checked');
+    const total = document.querySelectorAll('#checklist2 .checklist-item').length;
+    const done  = document.querySelectorAll('#checklist2 .checklist-item.checked').length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('mpFill2').style.width = pct + '%';
+    document.getElementById('mpCount2').textContent = done + ' / ' + total;
+  }
+
+  function switchTab(tab, contentId) {
+    tab.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    ['tab-tech','tab-onpage','tab-content'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  function toggleCheck(item) {
+    item.classList.to
